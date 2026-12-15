@@ -1564,6 +1564,44 @@
       font-weight: bold;
       font-size: 11px;
     }
+    .del-acc-box {
+      margin-top: 12px;
+      padding: 12px 13px;
+      border-radius: 7px;
+      background: rgba(54, 12, 18, 0.88);
+      border: 1.5px solid rgba(255, 82, 99, 0.65);
+      box-shadow: 0 0 18px rgba(255, 59, 85, 0.18);
+    }
+    .del-acc-check-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #ffd9de;
+      margin: 7px 0;
+      cursor: pointer;
+      line-height: 1.38;
+      user-select: none;
+    }
+    .del-acc-check-label input[type="checkbox"] {
+      margin-top: 2px;
+      accent-color: #ff4d63;
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .btn.danger-btn {
+      background: linear-gradient(135deg, #c91834 0%, #ff3b5c 100%);
+      border-color: #ff758f;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(255, 59, 92, 0.35);
+    }
+    .btn.danger-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
 
     /* Friends List Modal, Presence Dots, Whispers & Live Game Invite Popup */
     .btn.friends-btn {
@@ -2140,16 +2178,16 @@
     </div>
   </div>
 
-  <!-- Player Registration & Run Times Leaderboard Modal -->
-  <div class="lb-modal hidden" id="leaderboardModal">
-    <div class="lb-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(92,225,230,0.3);padding-bottom:10px;flex-wrap:wrap;gap:8px;">
-        <h2 style="font-size:20px;letter-spacing:2px;color:#5ce1e6;">🏅 GLOBAL LEADERBOARD &amp; ONLINE ACCOUNT</h2>
-        <span id="lbCloudBadge" style="font-size:11px;color:#7ae582;letter-spacing:0.7px;">🟢 Live Global Leaderboard</span>
+  <!-- Dedicated Online Account Modal (Separate from Leaderboard!) -->
+  <div class="lb-modal hidden" id="accountModal">
+    <div class="lb-card" style="max-width:650px;border-color:#ffe44d;box-shadow:0 0 50px rgba(255,228,77,0.22);">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,228,77,0.3);padding-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <h2 style="font-size:20px;letter-spacing:2px;color:#ffe44d;">👤 PLAYER ACCOUNT</h2>
+        <span id="accCloudBadge" style="font-size:11px;color:#7ae582;letter-spacing:0.7px;">🟢 Cloud Account Ready</span>
       </div>
-      <div id="lbCloudWarnBanner" class="cloud-status-banner hidden">⚠️ Cloud database config pending — paste Firebase config to enable global accounts, live leaderboard &amp; friends.</div>
+      <div id="accCloudWarnBanner" class="cloud-status-banner hidden">⚠️ Cloud database config pending — paste Firebase config to enable global accounts, live leaderboard &amp; friends.</div>
 
-      <div class="lb-reg-box">
+      <div class="lb-reg-box" style="margin-top:12px;">
         <div id="lbAccountSignedOut">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:6px;">
             <div class="lb-auth-tabs" id="lbAuthModeTabs">
@@ -2186,27 +2224,75 @@
             <button type="button" class="btn secondary" id="btnCancelForgot" style="padding:8px 11px;font-size:11.5px;">Back</button>
           </div>
 
-          <div id="lbAuthHintText" style="font-size:10.5px;color:#9ab0c7;margin-top:7px;">Sign in with your <strong>Username or Email</strong> + Password. Your achievements, best times &amp; Friends List sync to both your account and computer!</div>
+          <div id="lbAuthHintText" style="font-size:10.5px;color:#9ab0c7;margin-top:7px;">Sign in with your <strong>Username or Email</strong> + Password. Your achievements, best times &amp; Friends List sync to your account!</div>
         </div>
 
         <div id="lbAccountSignedIn" class="hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
             <div>
-              <div style="font-size:13.5px;color:#7ae582;font-weight:bold;" id="lbActiveUserLabel">✅ VERIFIED: ⚡ @PLAYER</div>
-              <div style="font-size:11px;color:#b4c6d8;margin-top:2px;" id="lbSignedInSub">☁️ Auto-synced to Account &amp; Computer · Live Global Leaderboard &amp; Friends List active!</div>
+              <div style="font-size:14px;color:#7ae582;font-weight:bold;" id="lbActiveUserLabel">✅ VERIFIED: ⚡ @PLAYER</div>
+              <div style="font-size:11px;color:#b4c6d8;margin-top:3px;" id="lbSignedInSub">☁️ Auto-synced to your Account · Achievements, Personal Bests &amp; Friends List unlocked!</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn secondary" id="btnToggleChangePw" style="padding:6px 11px;font-size:11px;">🔑 Change Password</button>
               <button type="button" class="btn secondary" id="btnLogoutAccount" style="padding:6px 12px;font-size:11px;">Sign Out</button>
+              <button type="button" class="btn danger-btn" id="btnToggleDeleteAccount" style="padding:6px 11px;font-size:11px;">🗑️ Delete Account</button>
             </div>
           </div>
+
           <div id="lbChangePwBox" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <input type="password" id="lbOldPwInput" class="mp-input" maxlength="64" placeholder="CURRENT PASSWORD" style="flex:1;min-width:135px;padding:7px 10px;font-size:12px;text-transform:none;" />
             <input type="password" id="lbNewPwInput" class="mp-input" maxlength="64" placeholder="NEW PASSWORD (6+ CHARS)" style="flex:1;min-width:155px;padding:7px 10px;font-size:12px;text-transform:none;" />
             <button type="button" class="btn mp-btn" id="btnSaveNewPw" style="padding:7px 13px;font-size:11.5px;">Update Password</button>
           </div>
+
+          <!-- Delete Account Multi-Checkbox Warning Panel -->
+          <div id="deleteAccountBox" class="del-acc-box hidden">
+            <div style="font-size:12.5px;font-weight:bold;color:#ff758f;letter-spacing:1px;margin-bottom:6px;">⚠️ DANGER ZONE — PERMANENTLY DELETE ACCOUNT</div>
+            <div style="font-size:11px;color:#ffb8c4;margin-bottom:8px;">Check all 3 boxes below and confirm your password to permanently delete your account:</div>
+
+            <label class="del-acc-check-label">
+              <input type="checkbox" id="chkDelDataLost" />
+              <span>I understand that if I delete this account, <strong>all of my account data, unlocked achievements, personal best times, and Friends List will be permanently lost</strong>.</span>
+            </label>
+            <label class="del-acc-check-label">
+              <input type="checkbox" id="chkDelLbRemoved" />
+              <span>I understand that <strong>all of my runs will be taken off the Global Leaderboard forever</strong>.</span>
+            </label>
+            <label class="del-acc-check-label">
+              <input type="checkbox" id="chkDelPermanent" />
+              <span>I understand that <strong>this action is final and cannot be undone</strong>.</span>
+            </label>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+              <input type="password" id="delAccountPwInput" class="mp-input" maxlength="64" placeholder="ENTER PASSWORD TO CONFIRM DELETION" style="flex:1;min-width:210px;padding:7px 10px;font-size:12px;text-transform:none;border-color:rgba(255,117,143,0.6);" />
+              <button type="button" class="btn danger-btn" id="btnConfirmDeleteAccount" disabled style="padding:7px 13px;font-size:11.5px;">🗑️ Permanently Delete Account</button>
+              <button type="button" class="btn secondary" id="btnCancelDeleteAccount" style="padding:7px 11px;font-size:11.5px;">Cancel</button>
+            </div>
+          </div>
         </div>
-        <div id="lbStatusMsg" style="font-size:11.5px;color:#ffd166;margin-top:6px;min-height:15px;"></div>
+        <div id="lbStatusMsg" style="font-size:11.5px;color:#ffd166;margin-top:7px;min-height:15px;"></div>
+      </div>
+
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn secondary" id="btnAccountGoLb">🏅 View Leaderboard</button>
+        <button class="btn" id="btnCloseAccount">Close Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Global Run Times Leaderboard Modal -->
+  <div class="lb-modal hidden" id="leaderboardModal">
+    <div class="lb-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(92,225,230,0.3);padding-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <h2 style="font-size:20px;letter-spacing:2px;color:#5ce1e6;">🏅 GLOBAL LEADERBOARD &amp; RUN TIMES</h2>
+        <span id="lbCloudBadge" style="font-size:11px;color:#7ae582;letter-spacing:0.7px;">🟢 Live Global Leaderboard</span>
+      </div>
+      <div id="lbCloudWarnBanner" class="cloud-status-banner hidden">⚠️ Cloud database config pending — paste Firebase config to enable global accounts, live leaderboard &amp; friends.</div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:8px 11px;border-radius:6px;background:rgba(14,22,34,0.86);border:1px solid rgba(92,225,230,0.22);">
+        <span id="lbViewerAccountBanner" style="font-size:11.5px;color:#b7c9dc;">👤 Viewing as Guest — sign in via the Account tab to post escape times!</span>
+        <button type="button" class="btn secondary" id="btnLbGoAccount" style="padding:5px 11px;font-size:11px;">👤 Account Tab</button>
       </div>
 
       <div class="lb-filter-bar">
@@ -2378,6 +2464,7 @@
         <button class="btn mp-btn" id="btnOpenMp">👥 Multiplayer</button>
         <button class="btn friends-btn" id="btnOpenFriendsStart">💚 Friends</button>
         <button class="btn secondary" id="btnExplore" style="line-height:1.15;">Explore<br><span style="font-size:10px;letter-spacing:1px;opacity:0.85;">(Peaceful Mode)</span></button>
+        <button class="btn secondary" id="btnOpenAccountStart">👤 Account</button>
         <button class="btn secondary" id="btnOpenLbStart">🏅 Leaderboard</button>
         <button class="btn secondary" id="btnOpenAchStart">🏆 Achievements</button>
         <button class="btn secondary" id="btnOpenSettingsStart">⚙️ Settings</button>
@@ -2393,6 +2480,7 @@
       <div class="btn-row hidden" id="pauseButtons">
         <button class="btn" id="btnResume">Click to Resume</button>
         <button class="btn friends-btn" id="btnOpenFriendsPause">💚 Friends</button>
+        <button class="btn secondary" id="btnOpenAccountPause">👤 Account</button>
         <button class="btn secondary" id="btnOpenLbPause">🏅 Leaderboard</button>
         <button class="btn secondary" id="btnOpenAchPause">🏆 Achievements</button>
         <button class="btn secondary" id="btnOpenSettingsPause">⚙️ Settings</button>
@@ -2542,7 +2630,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         { id: 'dark_escape', icon: '🌑', title: 'Lights Out', desc: 'Turn off your flashlight [F] at the start and escape using under 6s of light!' },
         { id: 'coop_escape', icon: '🤝', title: 'No One Left Behind', desc: 'Escape a Multiplayer Co-Op match with friends.' },
         { id: 'field_medic', icon: '🚑', title: 'Field Medic', desc: 'Revive a downed friend during a Multiplayer match.' },
-        { id: 'play_as_teressa', icon: '🍏', title: 'I Am Teressa Now', desc: 'Catch a friend while playing AS Teressa Larzelere in Multiplayer Versus!' }
+        { id: 'play_as_teressa', icon: '🍏', title: 'I Am Teressa Now', desc: 'Catch a friend while playing AS Teressa Larzelere in Multiplayer Versus!' },
+        { id: 'water_slide', icon: '🌊', title: 'Poolrooms Waterpark', desc: 'Ride a secret Poolrooms Fiberglass Water Slide across the Backrooms!' },
+        { id: 'async_explorer', icon: '☣️', title: 'A-SYNC Researcher', desc: 'Activate the secret KV31 A-SYNC Threshold Terminal hidden in the labyrinth!' }
       ];
 
       // Cell types: 0 = open carpet, 1 = full wall, 2 = freestanding square pillar
@@ -2600,6 +2690,24 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         messagingSenderId: "753544431198",
         appId: "1:753544431198:web:fba239c9da3a069ec5d6cf"
       };
+
+      const accountModal = document.getElementById('accountModal');
+      const accCloudBadge = document.getElementById('accCloudBadge');
+      const accCloudWarnBanner = document.getElementById('accCloudWarnBanner');
+      const btnOpenAccountStart = document.getElementById('btnOpenAccountStart');
+      const btnOpenAccountPause = document.getElementById('btnOpenAccountPause');
+      const btnCloseAccount = document.getElementById('btnCloseAccount');
+      const btnAccountGoLb = document.getElementById('btnAccountGoLb');
+      const btnLbGoAccount = document.getElementById('btnLbGoAccount');
+      const lbViewerAccountBanner = document.getElementById('lbViewerAccountBanner');
+      const btnToggleDeleteAccount = document.getElementById('btnToggleDeleteAccount');
+      const deleteAccountBox = document.getElementById('deleteAccountBox');
+      const chkDelDataLost = document.getElementById('chkDelDataLost');
+      const chkDelLbRemoved = document.getElementById('chkDelLbRemoved');
+      const chkDelPermanent = document.getElementById('chkDelPermanent');
+      const delAccountPwInput = document.getElementById('delAccountPwInput');
+      const btnConfirmDeleteAccount = document.getElementById('btnConfirmDeleteAccount');
+      const btnCancelDeleteAccount = document.getElementById('btnCancelDeleteAccount');
 
       const leaderboardModal = document.getElementById('leaderboardModal');
       const lbCloudBadge = document.getElementById('lbCloudBadge');
@@ -2895,6 +3003,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       let settingsOpen = false;
       let achOpen = false;
       let lbOpen = false;
+      let accountOpen = false;
       let friendsOpen = false;
       let unlockedAchievements = {};
       function getScopedAchKey(uid) {
@@ -4197,6 +4306,69 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           osc.connect(g).connect(getSfxDest());
           osc.start(now + i * 0.045);
           osc.stop(now + i * 0.045 + 0.13);
+        });
+      }
+
+      function playWaterSlideWhoosh(isSplashEnd = false) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const dur = isSplashEnd ? 0.52 : 1.55;
+        const bufLen = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+        const noiseBuf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const ch = noiseBuf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) {
+          ch[i] = (Math.random() * 2 - 1) * (isSplashEnd ? Math.exp(-i / (bufLen * 0.32)) : 1.0);
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuf;
+        const filt = audioCtx.createBiquadFilter();
+        filt.type = isSplashEnd ? 'lowpass' : 'bandpass';
+        filt.Q.value = isSplashEnd ? 1.4 : 2.8;
+        if (isSplashEnd) {
+          filt.frequency.setValueAtTime(1450, now);
+          filt.frequency.exponentialRampToValueAtTime(260, now + dur);
+        } else {
+          filt.frequency.setValueAtTime(340, now);
+          filt.frequency.exponentialRampToValueAtTime(1250, now + dur * 0.52);
+          filt.frequency.exponentialRampToValueAtTime(480, now + dur);
+        }
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.01, now);
+        g.gain.linearRampToValueAtTime(isSplashEnd ? 0.24 : 0.19, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(filt).connect(g).connect(getSfxDest());
+        src.start(now);
+        src.stop(now + dur + 0.02);
+
+        // Bright watery chime accent
+        [isSplashEnd ? 520 : 380, isSplashEnd ? 780 : 640].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const og = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+          osc.frequency.exponentialRampToValueAtTime(freq * (isSplashEnd ? 0.72 : 1.45), now + idx * 0.07 + 0.28);
+          og.gain.setValueAtTime(0.08, now + idx * 0.07);
+          og.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.30);
+          osc.connect(og).connect(getSfxDest());
+          osc.start(now + idx * 0.07);
+          osc.stop(now + idx * 0.07 + 0.32);
+        });
+      }
+
+      function playAsyncTerminalBeep() {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        [880, 1175, 1568, 1318].forEach((freq, idx) => {
+          const t0 = now + idx * 0.065;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(0.055, t0);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.06);
+          osc.connect(g).connect(getSfxDest());
+          osc.start(t0);
+          osc.stop(t0 + 0.065);
         });
       }
 
@@ -6506,6 +6678,31 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // ==========================================
       let fixtures = [];   // { x, z, mode: 0=on, 1=flicker, 2=dead, red: bool, meshIdx }
       let vents = [];      // { x, z, standX, standZ, normalX, normalZ, yawOut }
+      let waterSlides = []; // { id, x, z, targetX, targetZ, targetYaw, colorHex, label }
+      let asyncTerminals = []; // { x, z, lastUsedAt }
+      let easterEggZones = []; // { kind, minX, maxX, minZ, maxZ, discovered, toastMsg }
+      let easterEggColliders = []; // { minX, maxX, minZ, maxZ }
+      let easterEggAnimProps = {
+        waterMeshes: [],
+        floatRings: [],
+        balloons: [],
+        bacteriaHeads: [],
+        redStrobes: [],
+        portalCores: [],
+        recLeds: []
+      };
+      const waterSlideRide = {
+        active: false,
+        timer: 0,
+        duration: 1.65,
+        startX: 0,
+        startZ: 0,
+        endX: 0,
+        endZ: 0,
+        endYaw: 0,
+        colorHex: 0x00e5ff,
+        destLabel: 'POOLROOM'
+      };
       let panelInstMesh = null;
       let panelFrameInstMesh = null;
       let panelHaloInstMesh = null;
@@ -6784,6 +6981,893 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
       }
 
+      function makeEasterEggSignTexture(lines, opts = {}) {
+        const w = opts.width || 512;
+        const h = opts.height || 224;
+        const cv = document.createElement('canvas');
+        cv.width = w;
+        cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = opts.bg || '#0a1018';
+        ctx.fillRect(0, 0, w, h);
+
+        if (opts.hazardStripe) {
+          ctx.save();
+          ctx.fillStyle = opts.stripeColor || '#f4c430';
+          for (let sx = -h; sx < w + h; sx += 36) {
+            ctx.beginPath();
+            ctx.moveTo(sx, 0);
+            ctx.lineTo(sx + 18, 0);
+            ctx.lineTo(sx - 6, 22);
+            ctx.lineTo(sx - 24, 22);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(sx, h - 22);
+            ctx.lineTo(sx + 18, h - 22);
+            ctx.lineTo(sx - 6, h);
+            ctx.lineTo(sx - 24, h);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        if (opts.borderColor) {
+          ctx.strokeStyle = opts.borderColor;
+          ctx.lineWidth = opts.borderWidth || 6;
+          ctx.strokeRect(6, 6, w - 12, h - 12);
+        }
+
+        if (opts.scanlines) {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+          for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 2);
+        }
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const lineArr = Array.isArray(lines) ? lines : [String(lines || '')];
+        const total = lineArr.length;
+        lineArr.forEach((ln, idx) => {
+          const obj = typeof ln === 'string' ? { text: ln } : ln;
+          const fontSize = obj.size || (idx === 0 ? 34 : 22);
+          const fontFam = opts.handwritten
+            ? '"Comic Sans MS", "Bradley Hand", "Chalkboard SE", cursive'
+            : (opts.mono ? '"Courier New", monospace' : 'system-ui, -apple-system, sans-serif');
+          ctx.font = `${obj.weight || '800'} ${fontSize}px ${fontFam}`;
+          ctx.fillStyle = obj.color || opts.fg || '#ffffff';
+          if (opts.glowColor) {
+            ctx.shadowColor = opts.glowColor;
+            ctx.shadowBlur = 12;
+          }
+          const yPos = h * 0.5 + (idx - (total - 1) * 0.5) * (fontSize * 1.38);
+          ctx.fillText(obj.text, w * 0.5, yPos);
+          ctx.shadowBlur = 0;
+        });
+
+        const tex = new THREE.CanvasTexture(cv);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      function makePoolTileTexture(groutColor = '#58c7d4', tileBg = '#f4fbff') {
+        const cv = document.createElement('canvas');
+        cv.width = 256;
+        cv.height = 256;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = tileBg;
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.strokeStyle = groutColor;
+        ctx.lineWidth = 4;
+        for (let i = 0; i <= 256; i += 64) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(cv);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(11, 11);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      function makePitfallsFloorTexture() {
+        const cv = document.createElement('canvas');
+        cv.width = 512;
+        cv.height = 512;
+        const ctx = cv.getContext('2d');
+        // Yellow-beige Backrooms Pitfalls balance beam walkways framing 3x3 bottomless dark shafts
+        ctx.fillStyle = '#b9a65d';
+        ctx.fillRect(0, 0, 512, 512);
+        const pad = 28;
+        const gap = 24;
+        const pitW = Math.floor((512 - pad * 2 - gap * 2) / 3);
+        for (let rz = 0; rz < 3; rz++) {
+          for (let rx = 0; rx < 3; rx++) {
+            const px = pad + rx * (pitW + gap);
+            const py = pad + rz * (pitW + gap);
+            const grad = ctx.createRadialGradient(
+              px + pitW * 0.5, py + pitW * 0.5, 6,
+              px + pitW * 0.5, py + pitW * 0.5, pitW * 0.72
+            );
+            grad.addColorStop(0, '#010102');
+            grad.addColorStop(0.75, '#07060a');
+            grad.addColorStop(1, '#262013');
+            ctx.fillStyle = grad;
+            ctx.fillRect(px, py, pitW, pitW);
+            ctx.strokeStyle = '#4c4022';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(px, py, pitW, pitW);
+            // Perspective inner shaft rim for deep 3D abyss optical illusion
+            ctx.strokeStyle = 'rgba(180, 35, 35, 0.22)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(px + 18, py + 18, pitW - 36, pitW - 36);
+          }
+        }
+        const tex = new THREE.CanvasTexture(cv);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      function buildBackroomsEasterEggRooms(rng, chambers) {
+        const createdSlides = [];
+
+        for (const ch of chambers) {
+          const center = cellCenter(ch.rx + 2, ch.rz + 2);
+          const cx = center.x;
+          const cz = center.z;
+          const roomHalf = (5 * CELL) * 0.5;
+          const roomGroup = new THREE.Group();
+
+          // 1 & 2: LEVEL 37 THE POOLROOMS + WORKING FIBERGLASS TUBE WATER SLIDES
+          if (ch.kind === 'poolroom_cyan' || ch.kind === 'poolroom_magenta') {
+            const isCyan = ch.kind === 'poolroom_cyan';
+            const slideHex = isCyan ? 0x00e5ff : 0xff3ea5;
+            const slideCss = isCyan ? '#00e5ff' : '#ff55b8';
+
+            easterEggZones.push({
+              kind: 'poolroom',
+              minX: cx - roomHalf + 0.4,
+              maxX: cx + roomHalf - 0.4,
+              minZ: cz - roomHalf + 0.4,
+              maxZ: cz + roomHalf - 0.4,
+              discovered: false,
+              toastMsg: isCyan
+                ? '🌊 EASTER EGG: LEVEL 37 POOLROOMS — PRESS [E] TO RIDE THE WATER SLIDE!'
+                : '🌊 EASTER EGG: TWIN POOLROOMS WATERPARK — PRESS [E] TO RIDE THE SLIDE!'
+            });
+
+            // White ceramic tiled Poolrooms floor
+            const tileTex = makePoolTileTexture(isCyan ? '#58c7d4' : '#c978d9', '#f2faff');
+            const floorPlane = new THREE.Mesh(
+              new THREE.PlaneGeometry(17.4, 17.4),
+              new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.24, metalness: 0.08 })
+            );
+            floorPlane.rotation.x = -Math.PI / 2;
+            floorPlane.position.set(cx, 0.012, cz);
+            roomGroup.add(floorPlane);
+
+            // Low ceramic pool basin curbs (walkable ankle-high rim)
+            const curbMat = new THREE.MeshStandardMaterial({ color: 0xe9f6fa, roughness: 0.26 });
+            const basinSpan = 13.4;
+            const curbA = new THREE.Mesh(new THREE.BoxGeometry(basinSpan + 0.4, 0.16, 0.28), curbMat);
+            curbA.position.set(cx, 0.08, cz - basinSpan * 0.5);
+            const curbB = curbA.clone();
+            curbB.position.set(cx, 0.08, cz + basinSpan * 0.5);
+            const curbC = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, basinSpan), curbMat);
+            curbC.position.set(cx - basinSpan * 0.5, 0.08, cz);
+            const curbD = curbC.clone();
+            curbD.position.set(cx + basinSpan * 0.5, 0.08, cz);
+            roomGroup.add(curbA, curbB, curbC, curbD);
+
+            // Shimmering translucent turquoise Poolrooms water plane
+            const waterMat = new THREE.MeshStandardMaterial({
+              color: isCyan ? 0x1ad9e6 : 0x3bc9f5,
+              emissive: isCyan ? 0x053e4a : 0x142b4d,
+              roughness: 0.12,
+              metalness: 0.18,
+              transparent: true,
+              opacity: 0.62
+            });
+            const waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(basinSpan - 0.15, basinSpan - 0.15), waterMat);
+            waterPlane.rotation.x = -Math.PI / 2;
+            waterPlane.position.set(cx, 0.13, cz);
+            roomGroup.add(waterPlane);
+            easterEggAnimProps.waterMeshes.push({ mesh: waterPlane, baseY: 0.13, phase: isCyan ? 0 : 1.7 });
+
+            // 4 White Ceramic Tiled Poolrooms Columns
+            const colMat = new THREE.MeshStandardMaterial({ color: 0xf0f9fc, roughness: 0.28 });
+            for (const [ox, oz] of [[-5.1, -5.1], [5.1, -5.1], [-5.1, 5.1], [5.1, 5.1]]) {
+              const col = new THREE.Mesh(new THREE.BoxGeometry(0.84, WALL_H, 0.84), colMat);
+              col.position.set(cx + ox, WALL_H * 0.5, cz + oz);
+              roomGroup.add(col);
+              easterEggColliders.push({
+                minX: cx + ox - 0.43,
+                maxX: cx + ox + 0.43,
+                minZ: cz + oz - 0.43,
+                maxZ: cz + oz + 0.43
+              });
+            }
+
+            // Floating neon pool rings bobbing on the water
+            const ringColors = isCyan ? [0xff5e9c, 0xffe047] : [0x00f0ff, 0x8dff5c];
+            ringColors.forEach((rc, rIdx) => {
+              const rxOff = rIdx === 0 ? -3.4 : 3.5;
+              const rzOff = rIdx === 0 ? 2.4 : -2.6;
+              const floatRing = new THREE.Mesh(
+                new THREE.TorusGeometry(0.54, 0.16, 12, 24),
+                new THREE.MeshStandardMaterial({ color: rc, roughness: 0.25 })
+              );
+              floatRing.rotation.x = Math.PI / 2;
+              floatRing.position.set(cx + rxOff, 0.20, cz + rzOff);
+              roomGroup.add(floatRing);
+              easterEggAnimProps.floatRings.push({
+                mesh: floatRing,
+                baseX: cx + rxOff,
+                baseZ: cz + rzOff,
+                phase: rIdx * 2.1 + (isCyan ? 0.3 : 1.4)
+              });
+            });
+
+            // 3D Spiraling Fiberglass Tube Water Slide descending from the ceiling chute!
+            const curvePts = [
+              new THREE.Vector3(cx - 2.1, WALL_H + 0.12, cz - 2.4),
+              new THREE.Vector3(cx + 2.0, 2.72, cz - 2.1),
+              new THREE.Vector3(cx + 2.3, 2.10, cz + 0.5),
+              new THREE.Vector3(cx - 1.6, 1.48, cz + 0.6),
+              new THREE.Vector3(cx - 0.4, 0.96, cz + 1.45),
+              new THREE.Vector3(cx + 0.0, 0.66, cz + 2.15)
+            ];
+            const slideCurve = new THREE.CatmullRomCurve3(curvePts);
+            const tubeGeo = new THREE.TubeGeometry(slideCurve, 40, 0.62, 16, false);
+            const tubeMat = new THREE.MeshStandardMaterial({
+              color: slideHex,
+              emissive: isCyan ? 0x003b4a : 0x45082a,
+              roughness: 0.18,
+              metalness: 0.14,
+              transparent: true,
+              opacity: 0.88,
+              side: THREE.DoubleSide
+            });
+            const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+            roomGroup.add(tubeMesh);
+
+            // Ceiling chute collar + glowing neon mouth ring + steel support struts
+            const chuteHole = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.74, 0.74, 0.14, 18),
+              new THREE.MeshBasicMaterial({ color: 0x05080c })
+            );
+            chuteHole.position.set(cx - 2.1, WALL_H - 0.04, cz - 2.4);
+            roomGroup.add(chuteHole);
+
+            const mouthRing = new THREE.Mesh(
+              new THREE.TorusGeometry(0.65, 0.075, 12, 26),
+              new THREE.MeshBasicMaterial({ color: slideHex })
+            );
+            mouthRing.position.set(cx, 0.66, cz + 2.15);
+            roomGroup.add(mouthRing);
+
+            const strutMat = new THREE.MeshStandardMaterial({ color: 0xd0dce2, metalness: 0.65, roughness: 0.3 });
+            for (const [sx, sy, sz] of [[cx + 2.0, 2.65, cz - 2.1], [cx + 2.2, 2.05, cz + 0.5], [cx - 1.5, 1.42, cz + 0.6]]) {
+              const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, sy, 10), strutMat);
+              leg.position.set(sx, sy * 0.5, sz);
+              roomGroup.add(leg);
+            }
+
+            // Collider under the middle spiral coil so players walk around to the slide entrance mouth
+            easterEggColliders.push({
+              minX: cx - 1.5,
+              maxX: cx + 1.8,
+              minZ: cz - 1.6,
+              maxZ: cz + 1.2
+            });
+
+            // Overhead Neon Poolrooms Water Slide Sign (double-sided)
+            const slideSignTex = makeEasterEggSignTexture([
+              { text: isCyan ? '🌊 POOLROOMS WATER SLIDE A' : '🌊 POOLROOMS WATER SLIDE B', size: 31, color: slideCss },
+              { text: 'LEVEL 37 EXPRESS TUBE // PRESS [E] TO RIDE!', size: 20, color: '#e9fbff' }
+            ], { bg: '#061520', borderColor: slideCss, glowColor: slideCss });
+            const signMat = new THREE.MeshBasicMaterial({ map: slideSignTex, side: THREE.DoubleSide });
+            const signBoard = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.15), signMat);
+            signBoard.position.set(cx, 2.28, cz + 2.15);
+            roomGroup.add(signBoard);
+
+            if (gfxState.useExtraLights) {
+              const poolGlow = new THREE.PointLight(slideHex, 1.9, 13, 1.5);
+              poolGlow.position.set(cx, 2.4, cz + 1.2);
+              roomGroup.add(poolGlow);
+              specialGlowLights.push(poolGlow);
+            }
+
+            createdSlides.push({
+              id: isCyan ? 'slide_cyan' : 'slide_magenta',
+              x: cx,
+              z: cz + 2.25,
+              landX: cx,
+              landZ: cz + 3.25,
+              landYaw: 0,
+              colorHex: slideHex,
+              label: isCyan ? 'AQUA POOLROOMS SLIDE' : 'NEON POOLROOMS SLIDE'
+            });
+          }
+
+          // 3: A-SYNC KV31 MAGNETIC THRESHOLD & HAZMAT RESEARCH OUTPOST (KANE PIXELS / BACKROOMS MOVIE)
+          else if (ch.kind === 'async_threshold') {
+            easterEggZones.push({
+              kind: 'async',
+              minX: cx - roomHalf + 0.4,
+              maxX: cx + roomHalf - 0.4,
+              minZ: cz - roomHalf + 0.4,
+              maxZ: cz + roomHalf - 0.4,
+              discovered: false,
+              toastMsg: '☣️ EASTER EGG: A-SYNC KV31 MAGNETIC THRESHOLD — INSPECT THE TERMINAL [E]!'
+            });
+
+            // Industrial gray concrete pad floor
+            const concreteFloor = new THREE.Mesh(
+              new THREE.PlaneGeometry(17.2, 17.2),
+              new THREE.MeshStandardMaterial({ color: 0x3b3f45, roughness: 0.78, metalness: 0.12 })
+            );
+            concreteFloor.rotation.x = -Math.PI / 2;
+            concreteFloor.position.set(cx, 0.013, cz);
+            roomGroup.add(concreteFloor);
+
+            // Yellow hazard threshold line across the floor
+            const hazMat = new THREE.MeshBasicMaterial({ color: 0xf4c430 });
+            const hazStrip = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 0.42), hazMat);
+            hazStrip.rotation.x = -Math.PI / 2;
+            hazStrip.position.set(cx, 0.02, cz - 0.45);
+            roomGroup.add(hazStrip);
+
+            // Massive KV31 Magnetic Threshold Steel Portal Archway
+            const steelMat = new THREE.MeshStandardMaterial({ color: 0x262b31, metalness: 0.76, roughness: 0.32 });
+            const coilMat = new THREE.MeshStandardMaterial({ color: 0xd9822b, emissive: 0x4a2104, metalness: 0.65, roughness: 0.28 });
+            const portalZ = cz - 2.5;
+            for (const side of [-1, 1]) {
+              const px = cx + side * 2.35;
+              const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.96, 3.18, 0.96), steelMat);
+              pillar.position.set(px, 1.59, portalZ);
+              roomGroup.add(pillar);
+              for (let cy = 0.65; cy <= 2.55; cy += 0.62) {
+                const coil = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.20, 1.08), coilMat);
+                coil.position.set(px, cy, portalZ);
+                roomGroup.add(coil);
+              }
+              easterEggColliders.push({
+                minX: px - 0.52,
+                maxX: px + 0.52,
+                minZ: portalZ - 0.52,
+                maxZ: portalZ + 0.52
+              });
+            }
+            const lintel = new THREE.Mesh(new THREE.BoxGeometry(5.85, 0.56, 1.08), steelMat);
+            lintel.position.set(cx, 3.04, portalZ);
+            roomGroup.add(lintel);
+
+            // Overhead A-SYNC KV31 Placard
+            const asyncTex = makeEasterEggSignTexture([
+              { text: '☣ A-SYNC RESEARCH INSTITUTE', size: 28, color: '#f4c430' },
+              { text: 'PROJECT KV31 // LOW-PROXIMITY MAGNETIC DISTORTION', size: 18, color: '#e6edf3' }
+            ], { bg: '#12161c', hazardStripe: true, borderColor: '#f4c430' });
+            const asyncSign = new THREE.Mesh(
+              new THREE.PlaneGeometry(4.4, 0.95),
+              new THREE.MeshBasicMaterial({ map: asyncTex, side: THREE.DoubleSide })
+            );
+            asyncSign.position.set(cx, 2.52, portalZ + 0.56);
+            roomGroup.add(asyncSign);
+
+            // Shimmering KV31 Magnetic Distortion Portal Core inside the Archway
+            const coreMat = new THREE.MeshBasicMaterial({
+              color: 0x7ef9ff,
+              transparent: true,
+              opacity: 0.42,
+              side: THREE.DoubleSide
+            });
+            const corePlane = new THREE.Mesh(new THREE.PlaneGeometry(3.65, 2.72), coreMat);
+            corePlane.position.set(cx, 1.38, portalZ);
+            const coreRing = new THREE.Mesh(
+              new THREE.TorusGeometry(1.12, 0.06, 12, 32),
+              new THREE.MeshBasicMaterial({ color: 0xffd166 })
+            );
+            coreRing.position.set(cx, 1.45, portalZ + 0.05);
+            roomGroup.add(corePlane, coreRing);
+            easterEggAnimProps.portalCores.push({ plane: corePlane, ring: coreRing });
+
+            // 3D Yellow A-SYNC Hazmat Researcher + Tripod VHS Camcorder
+            const hazGroup = new THREE.Group();
+            hazGroup.position.set(cx - 2.65, 0, cz + 1.55);
+            hazGroup.rotation.y = 0.35;
+            const suitMat = new THREE.MeshStandardMaterial({ color: 0xf2c21a, roughness: 0.46 });
+            const bootMat = new THREE.MeshStandardMaterial({ color: 0x181a1d, roughness: 0.6 });
+            const visorMat = new THREE.MeshStandardMaterial({ color: 0x0b0e14, metalness: 0.85, roughness: 0.15 });
+            for (const lx of [-0.16, 0.16]) {
+              const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.82, 10), suitMat);
+              leg.position.set(lx, 0.46, 0);
+              const boot = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.14, 0.28), bootMat);
+              boot.position.set(lx, 0.07, 0.04);
+              hazGroup.add(leg, boot);
+            }
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.68, 0.32), suitMat);
+            torso.position.set(0, 1.18, 0);
+            const airTank = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.11, 0.11, 0.46, 10),
+              new THREE.MeshStandardMaterial({ color: 0xc5cdd4, metalness: 0.7, roughness: 0.28 })
+            );
+            airTank.position.set(0, 1.20, -0.22);
+            const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), suitMat);
+            helmet.position.set(0, 1.70, 0);
+            const visor = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 0.14), visorMat);
+            visor.position.set(0, 1.70, 0.15);
+            for (const ax of [-0.33, 0.33]) {
+              const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.075, 0.58, 8), suitMat);
+              arm.position.set(ax, 1.16, 0.08);
+              arm.rotation.x = -0.35;
+              hazGroup.add(arm);
+            }
+            hazGroup.add(torso, airTank, helmet, visor);
+            roomGroup.add(hazGroup);
+            easterEggColliders.push({
+              minX: cx - 3.05,
+              maxX: cx - 2.25,
+              minZ: cz + 1.15,
+              maxZ: cz + 1.95
+            });
+
+            // Tripod VHS Camera next to Hazmat Researcher
+            const camPod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.26, 1.32, 6), bootMat);
+            camPod.position.set(cx - 1.75, 0.66, cz + 1.35);
+            const camBox = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.40), bootMat);
+            camBox.position.set(cx - 1.75, 1.38, cz + 1.35);
+            const recDot = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff2a2a }));
+            recDot.position.set(cx - 1.62, 1.44, cz + 1.54);
+            roomGroup.add(camPod, camBox, recDot);
+            easterEggAnimProps.recLeds.push(recDot);
+
+            // Interactive A-SYNC KV31 Control Desk & Green CRT Terminal
+            const deskX = cx + 2.35;
+            const deskZ = cz + 1.75;
+            const deskMesh = new THREE.Mesh(
+              new THREE.BoxGeometry(1.75, 0.86, 0.92),
+              new THREE.MeshStandardMaterial({ color: 0x2c333b, metalness: 0.55, roughness: 0.42 })
+            );
+            deskMesh.position.set(deskX, 0.43, deskZ);
+            const crtBody = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.54, 0.48), steelMat);
+            crtBody.position.set(deskX, 1.13, deskZ);
+            const crtTex = makeEasterEggSignTexture([
+              { text: 'A-SYNC OS // KV31', size: 34, color: '#39ff14' },
+              { text: 'MAGNETIC FLUX: STABLE', size: 22, color: '#8aff70' },
+              { text: '[E] PING VHS SIGNALS', size: 24, color: '#ffe44d' }
+            ], { bg: '#031706', borderColor: '#39ff14', mono: true, scanlines: true, glowColor: '#39ff14' });
+            const crtScreen = new THREE.Mesh(
+              new THREE.PlaneGeometry(0.56, 0.42),
+              new THREE.MeshBasicMaterial({ map: crtTex })
+            );
+            crtScreen.position.set(deskX, 1.14, deskZ + 0.245);
+            roomGroup.add(deskMesh, crtBody, crtScreen);
+
+            easterEggColliders.push({
+              minX: deskX - 0.92,
+              maxX: deskX + 0.92,
+              minZ: deskZ - 0.50,
+              maxZ: deskZ + 0.50
+            });
+            asyncTerminals.push({
+              x: deskX,
+              z: deskZ + 0.42,
+              lastUsedAt: -999
+            });
+          }
+
+          // 4: SCARY ROOM — LEVEL "!" ("RUN FOR YOUR LIFE!" CRIMSON HOSPITAL)
+          else if (ch.kind === 'level_run') {
+            easterEggZones.push({
+              kind: 'level_run',
+              minX: cx - roomHalf + 0.4,
+              maxX: cx + roomHalf - 0.4,
+              minZ: cz - roomHalf + 0.4,
+              maxZ: cz + roomHalf - 0.4,
+              discovered: false,
+              toastMsg: '🩸 SCARY ROOM: LEVEL "!" — RUN FOR YOUR LIFE!'
+            });
+
+            // Dark crimson-tinted linoleum hospital floor
+            const hospFloor = new THREE.Mesh(
+              new THREE.PlaneGeometry(17.4, 17.4),
+              new THREE.MeshStandardMaterial({ color: 0x2b090c, roughness: 0.34, metalness: 0.15 })
+            );
+            hospFloor.rotation.x = -Math.PI / 2;
+            hospFloor.position.set(cx, 0.013, cz);
+            roomGroup.add(hospFloor);
+
+            // Overhead Glowing "! RUN FOR YOUR LIFE !" Hospital Emergency Banners
+            const runTex = makeEasterEggSignTexture([
+              { text: '❗ LEVEL ! — RUN FOR YOUR LIFE ❗', size: 30, color: '#ff2e2e' },
+              { text: 'EMERGENCY HOSPITAL WARD // DO NOT LOOK BACK', size: 19, color: '#ffd6d6' }
+            ], { bg: '#1a0204', borderColor: '#ff2e2e', glowColor: '#ff1f1f' });
+            const runMat = new THREE.MeshBasicMaterial({ map: runTex, side: THREE.DoubleSide });
+            for (const bz of [cz - 3.6, cz + 3.6]) {
+              const banner = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.05), runMat);
+              banner.position.set(cx, 2.55, bz);
+              roomGroup.add(banner);
+            }
+
+            // Pulsing Red Ceiling Strobe Beacon
+            const strobeBulb = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.18, 0.22, 0.24, 12),
+              new THREE.MeshBasicMaterial({ color: 0xff1e1e })
+            );
+            strobeBulb.position.set(cx, WALL_H - 0.14, cz);
+            roomGroup.add(strobeBulb);
+            let strobeLight = null;
+            if (gfxState.useExtraLights) {
+              strobeLight = new THREE.PointLight(0xff1a1a, 2.6, 15, 1.4);
+              strobeLight.position.set(cx, WALL_H - 0.32, cz);
+              roomGroup.add(strobeLight);
+              specialGlowLights.push(strobeLight);
+            }
+            easterEggAnimProps.redStrobes.push({ bulb: strobeBulb, light: strobeLight });
+
+            // Overturned Hospital Gurneys & Chrome IV Drip Stand
+            const gurneyFrameMat = new THREE.MeshStandardMaterial({ color: 0x8d99a6, metalness: 0.72, roughness: 0.32 });
+            const sheetMat = new THREE.MeshStandardMaterial({ color: 0xd8cccc, roughness: 0.7 });
+            const bloodMat = new THREE.MeshBasicMaterial({ color: 0x6e070b });
+            for (const [gxOff, gzOff, rotY] of [[-2.7, -1.2, 0.42], [2.8, 1.5, -0.55]]) {
+              const gGroup = new THREE.Group();
+              gGroup.position.set(cx + gxOff, 0, cz + gzOff);
+              gGroup.rotation.y = rotY;
+              const frame = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.10, 0.86), gurneyFrameMat);
+              frame.position.y = 0.68;
+              const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.16, 0.80), sheetMat);
+              mattress.position.y = 0.80;
+              const stain = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.48), bloodMat);
+              stain.rotation.x = -Math.PI / 2;
+              stain.position.set(0.22, 0.885, 0.05);
+              for (const [lx, lz] of [[-0.82, -0.34], [0.82, -0.34], [-0.82, 0.34], [0.82, 0.34]]) {
+                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.68, 8), gurneyFrameMat);
+                leg.position.set(lx, 0.34, lz);
+                gGroup.add(leg);
+              }
+              gGroup.add(frame, mattress, stain);
+              roomGroup.add(gGroup);
+              easterEggColliders.push({
+                minX: cx + gxOff - 1.05,
+                maxX: cx + gxOff + 1.05,
+                minZ: cz + gzOff - 0.65,
+                maxZ: cz + gzOff + 0.65
+              });
+            }
+
+            // Steel IV Stand
+            const ivPole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 1.72, 8), gurneyFrameMat);
+            ivPole.position.set(cx - 1.35, 0.86, cz - 1.45);
+            const ivBag = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.06), bloodMat);
+            ivBag.position.set(cx - 1.35, 1.58, cz - 1.38);
+            roomGroup.add(ivPole, ivBag);
+          }
+
+          // 5: SCARY ROOM — KANE PIXELS "PITFALLS" & STARING BACTERIA LIFEFORM
+          else if (ch.kind === 'pitfalls_bacteria') {
+            easterEggZones.push({
+              kind: 'pitfalls',
+              minX: cx - roomHalf + 0.4,
+              maxX: cx + roomHalf - 0.4,
+              minZ: cz - roomHalf + 0.4,
+              maxZ: cz + roomHalf - 0.4,
+              discovered: false,
+              toastMsg: '🕷️ SCARY ROOM: KANE PIXELS "PITFALLS" — SOMETHING IS WATCHING FROM THE CORNER...'
+            });
+
+            // 3x3 Optical-Abyss Pitfalls Floor Grid + Narrow Yellow Balance Beams
+            const pitTex = makePitfallsFloorTexture();
+            const pitFloor = new THREE.Mesh(
+              new THREE.PlaneGeometry(17.2, 17.2),
+              new THREE.MeshBasicMaterial({ map: pitTex })
+            );
+            pitFloor.rotation.x = -Math.PI / 2;
+            pitFloor.position.set(cx, 0.014, cz);
+            roomGroup.add(pitFloor);
+
+            // Iconic Found Footage #1 Scrawled Black Graffiti Partition Wall
+            const wallSlab = new THREE.Mesh(
+              new THREE.BoxGeometry(4.4, WALL_H, 0.36),
+              gfxState.fastMaterials ? wallMatFast : wallMat
+            );
+            wallSlab.position.set(cx, WALL_H * 0.5, cz - 4.3);
+            roomGroup.add(wallSlab);
+            easterEggColliders.push({
+              minX: cx - 2.25,
+              maxX: cx + 2.25,
+              minZ: cz - 4.52,
+              maxZ: cz - 4.08
+            });
+
+            const grafTex = makeEasterEggSignTexture([
+              { text: 'Don\'t Move. Stay Still.', size: 24, color: '#2b0909' },
+              { text: 'GOD SAVE YOU IF YOU HEAR', size: 32, color: '#090909' },
+              { text: 'SOMETHING WANDERING NEARBY...', size: 28, color: '#090909' },
+              { text: 'BECAUSE IT SURE AS HELL HEARD YOU', size: 22, color: '#590808' }
+            ], { bg: '#c7b267', handwritten: true });
+            const grafDecal = new THREE.Mesh(
+              new THREE.PlaneGeometry(3.9, 1.65),
+              new THREE.MeshBasicMaterial({ map: grafTex, side: THREE.DoubleSide })
+            );
+            grafDecal.position.set(cx, 1.68, cz - 4.10);
+            const grafBack = grafDecal.clone();
+            grafBack.position.set(cx, 1.68, cz - 4.50);
+            grafBack.rotation.y = Math.PI;
+            roomGroup.add(grafDecal, grafBack);
+
+            // Dropped Researcher VHS Camcorder on the balance beam with blinking REC light
+            const droppedCam = new THREE.Group();
+            droppedCam.position.set(cx - 0.9, 0.11, cz + 1.4);
+            droppedCam.rotation.set(0.12, 0.75, 1.35);
+            const dcBody = new THREE.Mesh(
+              new THREE.BoxGeometry(0.22, 0.18, 0.38),
+              new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.5 })
+            );
+            const dcScreen = new THREE.Mesh(
+              new THREE.PlaneGeometry(0.14, 0.10),
+              new THREE.MeshBasicMaterial({ color: 0x7ef9ff, side: THREE.DoubleSide })
+            );
+            dcScreen.position.set(0.14, 0.02, -0.04);
+            const dcLed = new THREE.Mesh(
+              new THREE.SphereGeometry(0.028, 8, 8),
+              new THREE.MeshBasicMaterial({ color: 0xff2222 })
+            );
+            dcLed.position.set(0, 0.11, 0.18);
+            droppedCam.add(dcBody, dcScreen, dcLed);
+            roomGroup.add(droppedCam);
+            easterEggAnimProps.recLeds.push(dcLed);
+
+            // 2.95m Tall Twisted Black Kane Pixels "Bacteria / Stick-Lifeform" in the Corner!
+            const bacX = cx + 4.35;
+            const bacZ = cz - 3.85;
+            const bacGroup = new THREE.Group();
+            bacGroup.position.set(bacX, 0, bacZ);
+            const wireMat = new THREE.MeshStandardMaterial({ color: 0x070709, roughness: 0.85, metalness: 0.1 });
+
+            const addLimb = (parent, x1, y1, z1, x2, y2, z2, r = 0.048) => {
+              const v1 = new THREE.Vector3(x1, y1, z1);
+              const v2 = new THREE.Vector3(x2, y2, z2);
+              const len = v1.distanceTo(v2);
+              const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.82, r, len, 7), wireMat);
+              cyl.position.copy(v1).add(v2).multiplyScalar(0.5);
+              cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v2.clone().sub(v1).normalize());
+              parent.add(cyl);
+            };
+
+            // Spindly crooked legs, rib-spine & long dangling claw tendrils
+            addLimb(bacGroup, -0.26, 0, 0.05, -0.18, 0.88, -0.06, 0.055);
+            addLimb(bacGroup, -0.18, 0.88, -0.06, -0.06, 1.56, 0.04, 0.052);
+            addLimb(bacGroup, 0.28, 0, -0.04, 0.22, 0.92, 0.08, 0.055);
+            addLimb(bacGroup, 0.22, 0.92, 0.08, 0.06, 1.56, 0.04, 0.052);
+            addLimb(bacGroup, 0, 1.52, 0.04, -0.05, 2.38, -0.03, 0.068);
+            // Asymmetric rib loops & long twisted arms
+            for (let ry = 1.68; ry <= 2.22; ry += 0.18) {
+              const rib = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 6, 12), wireMat);
+              rib.position.set(-0.03, ry, 0.02);
+              rib.rotation.x = Math.PI / 2 + 0.2;
+              bacGroup.add(rib);
+            }
+            addLimb(bacGroup, -0.06, 2.28, 0, -0.62, 1.62, 0.18, 0.045);
+            addLimb(bacGroup, -0.62, 1.62, 0.18, -0.52, 0.72, 0.34, 0.035);
+            addLimb(bacGroup, 0.04, 2.30, 0, 0.66, 1.54, 0.14, 0.045);
+            addLimb(bacGroup, 0.66, 1.54, 0.14, 0.78, 0.64, 0.28, 0.035);
+
+            // Pivoting crooked Bacteria Head that rotates to stare at the player!
+            const bacHead = new THREE.Group();
+            bacHead.position.set(-0.05, 2.46, -0.02);
+            addLimb(bacHead, 0, 0, 0, 0.08, 0.44, 0.06, 0.055);
+            const skullFrame = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.038, 7, 14), wireMat);
+            skullFrame.position.set(0.05, 0.28, 0.08);
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
+            const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), eyeMat);
+            eyeL.position.set(-0.03, 0.30, 0.15);
+            const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), eyeMat);
+            eyeR.position.set(0.11, 0.25, 0.15);
+            bacHead.add(skullFrame, eyeL, eyeR);
+            bacGroup.add(bacHead);
+            roomGroup.add(bacGroup);
+
+            easterEggAnimProps.bacteriaHeads.push({
+              head: bacHead,
+              worldX: bacX,
+              worldZ: bacZ
+            });
+            easterEggColliders.push({
+              minX: bacX - 0.55,
+              maxX: bacX + 0.55,
+              minZ: bacZ - 0.55,
+              maxZ: bacZ + 0.55
+            });
+          }
+
+          // 6: SCARY ROOM — FAKE INDOOR SUBURBAN HOUSE ("PITFALLS") & LEVEL FUN "=)" PARTY
+          else if (ch.kind === 'suburban_fun') {
+            easterEggZones.push({
+              kind: 'suburban_fun',
+              minX: cx - roomHalf + 0.4,
+              maxX: cx + roomHalf - 0.4,
+              minZ: cz - roomHalf + 0.4,
+              maxZ: cz + roomHalf - 0.4,
+              discovered: false,
+              toastMsg: '🎈 SCARY ROOM: FAKE SUBURBAN HOUSE & LEVEL FUN "=)" PARTY!'
+            });
+
+            // Eerie indoor fake grass lawn + concrete front walk
+            const turfFloor = new THREE.Mesh(
+              new THREE.PlaneGeometry(17.2, 17.2),
+              new THREE.MeshStandardMaterial({ color: 0x1d3b22, roughness: 0.88 })
+            );
+            turfFloor.rotation.x = -Math.PI / 2;
+            turfFloor.position.set(cx, 0.013, cz);
+            const pathWalk = new THREE.Mesh(
+              new THREE.PlaneGeometry(1.75, 7.6),
+              new THREE.MeshStandardMaterial({ color: 0x8f8c82, roughness: 0.72 })
+            );
+            pathWalk.rotation.x = -Math.PI / 2;
+            pathWalk.position.set(cx - 1.1, 0.019, cz + 0.9);
+            roomGroup.add(turfFloor, pathWalk);
+
+            // Fake Indoor Suburban House Facade under the Backrooms ceiling!
+            const houseZ = cz - 3.6;
+            const houseBody = new THREE.Mesh(
+              new THREE.BoxGeometry(5.8, 2.55, 1.55),
+              new THREE.MeshStandardMaterial({ color: 0x7aa4c4, roughness: 0.62 })
+            );
+            houseBody.position.set(cx, 1.275, houseZ);
+
+            // Pitched dark-shingle gable roof
+            const roofGeo = new THREE.ConeGeometry(3.6, 0.76, 4);
+            roofGeo.rotateY(Math.PI / 4);
+            const roofMesh = new THREE.Mesh(
+              roofGeo,
+              new THREE.MeshStandardMaterial({ color: 0x262326, roughness: 0.78 })
+            );
+            roofMesh.scale.set(1.22, 1, 0.45);
+            roofMesh.position.set(cx, 2.92, houseZ);
+
+            // Blood-red front door + brass knob
+            const frontDoor = new THREE.Mesh(
+              new THREE.BoxGeometry(0.98, 2.02, 0.08),
+              new THREE.MeshStandardMaterial({ color: 0x7c1619, roughness: 0.45 })
+            );
+            frontDoor.position.set(cx - 1.1, 1.01, houseZ + 0.79);
+            const doorKnob = new THREE.Mesh(
+              new THREE.SphereGeometry(0.045, 8, 8),
+              new THREE.MeshBasicMaterial({ color: 0xf4c430 })
+            );
+            doorKnob.position.set(cx - 0.74, 0.98, houseZ + 0.85);
+
+            // Glowing Warm Yellow Window with a Motionless Dark Human Silhouette Watching Inside!
+            const winFrame = new THREE.Mesh(
+              new THREE.BoxGeometry(1.48, 1.16, 0.08),
+              new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: 0.4 })
+            );
+            winFrame.position.set(cx + 1.15, 1.46, houseZ + 0.78);
+            const winGlow = new THREE.Mesh(
+              new THREE.PlaneGeometry(1.32, 1.00),
+              new THREE.MeshBasicMaterial({ color: 0xffe07d })
+            );
+            winGlow.position.set(cx + 1.15, 1.46, houseZ + 0.825);
+            const watcherTorso = new THREE.Mesh(
+              new THREE.PlaneGeometry(0.42, 0.56),
+              new THREE.MeshBasicMaterial({ color: 0x070709 })
+            );
+            watcherTorso.position.set(cx + 1.15, 1.24, houseZ + 0.832);
+            const watcherHead = new THREE.Mesh(
+              new THREE.CircleGeometry(0.14, 14),
+              new THREE.MeshBasicMaterial({ color: 0x070709 })
+            );
+            watcherHead.position.set(cx + 1.15, 1.64, houseZ + 0.832);
+            const watcherEyes = new THREE.Mesh(
+              new THREE.PlaneGeometry(0.11, 0.025),
+              new THREE.MeshBasicMaterial({ color: 0xff3b3b })
+            );
+            watcherEyes.position.set(cx + 1.15, 1.66, houseZ + 0.836);
+
+            roomGroup.add(houseBody, roofMesh, frontDoor, doorKnob, winFrame, winGlow, watcherTorso, watcherHead, watcherEyes);
+            easterEggColliders.push({
+              minX: cx - 2.95,
+              maxX: cx + 2.95,
+              minZ: houseZ - 0.82,
+              maxZ: houseZ + 0.85
+            });
+
+            // Creepy Level Fun "=)" Birthday Table, Cake & Floating Party Balloons
+            const tblX = cx + 1.45;
+            const tblZ = cz + 2.45;
+            const partyTable = new THREE.Mesh(
+              new THREE.BoxGeometry(2.1, 0.78, 0.96),
+              new THREE.MeshStandardMaterial({ color: 0xd9385a, roughness: 0.52 })
+            );
+            partyTable.position.set(tblX, 0.39, tblZ);
+            const cakeBase = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.28, 0.30, 0.20, 14),
+              new THREE.MeshStandardMaterial({ color: 0xffb3c6, roughness: 0.4 })
+            );
+            cakeBase.position.set(tblX, 0.88, tblZ);
+            const candle = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.02, 0.02, 0.14, 8),
+              new THREE.MeshBasicMaterial({ color: 0xffe44d })
+            );
+            candle.position.set(tblX, 1.04, tblZ);
+            roomGroup.add(partyTable, cakeBase, candle);
+            easterEggColliders.push({
+              minX: tblX - 1.10,
+              maxX: tblX + 1.10,
+              minZ: tblZ - 0.52,
+              maxZ: tblZ + 0.52
+            });
+
+            const funTex = makeEasterEggSignTexture([
+              { text: '🎈 COME JOIN THE PARTY =) 🎈', size: 30, color: '#ff2e55' },
+              { text: 'WE SAVED A SLICE OF CAKE FOR YOU =)', size: 20, color: '#ffe44d' }
+            ], { bg: '#16050b', borderColor: '#ff2e55', handwritten: true });
+            const funBanner = new THREE.Mesh(
+              new THREE.PlaneGeometry(3.8, 0.95),
+              new THREE.MeshBasicMaterial({ map: funTex, side: THREE.DoubleSide })
+            );
+            funBanner.position.set(tblX, 2.38, tblZ);
+            roomGroup.add(funBanner);
+
+            const balloonPalette = [0xff2a4b, 0xffe03b, 0x00d9ff, 0xff2a4b, 0x8dff5c, 0xff55b8];
+            balloonPalette.forEach((bHex, bIdx) => {
+              const ang = (bIdx / balloonPalette.length) * Math.PI * 2;
+              const bx = cx + Math.cos(ang) * 3.2;
+              const bz = cz + 1.6 + Math.sin(ang) * 2.1;
+              const by = 1.92 + (bIdx % 3) * 0.24;
+              const bGroup = new THREE.Group();
+              bGroup.position.set(bx, by, bz);
+              const sphere = new THREE.Mesh(
+                new THREE.SphereGeometry(0.24, 12, 10),
+                new THREE.MeshStandardMaterial({ color: bHex, roughness: 0.2, metalness: 0.1 })
+              );
+              sphere.scale.y = 1.18;
+              const stringMesh = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.006, 0.006, 0.85, 5),
+                new THREE.MeshBasicMaterial({ color: 0xd8dce3 })
+              );
+              stringMesh.position.y = -0.62;
+              bGroup.add(sphere, stringMesh);
+              roomGroup.add(bGroup);
+              easterEggAnimProps.balloons.push({ group: bGroup, baseY: by, phase: bIdx * 1.15 });
+            });
+          }
+
+          levelGroup.add(roomGroup);
+        }
+
+        // Cross-link Poolrooms Water Slide A <-> Poolrooms Water Slide B so riding one shoots you across the map!
+        if (createdSlides.length >= 2) {
+          const s0 = createdSlides[0];
+          const s1 = createdSlides[1];
+          waterSlides.push({
+            id: s0.id,
+            x: s0.x,
+            z: s0.z,
+            targetX: s1.landX,
+            targetZ: s1.landZ,
+            targetYaw: s1.landYaw,
+            colorHex: s0.colorHex,
+            label: s0.label,
+            destLabel: s1.label
+          });
+          waterSlides.push({
+            id: s1.id,
+            x: s1.x,
+            z: s1.z,
+            targetX: s0.landX,
+            targetZ: s0.landZ,
+            targetYaw: s0.landYaw,
+            colorHex: s1.colorHex,
+            label: s1.label,
+            destLabel: s0.label
+          });
+        }
+      }
+
       function generateLevel(seed = null) {
         const actualSeed = seed != null ? (seed >>> 0) : ((Math.random() * 2147483646 + 1) >>> 0);
         currentLevelSeed = actualSeed;
@@ -6798,6 +7882,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         fixtures = [];
         items = [];
         vents = [];
+        waterSlides = [];
+        asyncTerminals = [];
+        easterEggZones = [];
+        easterEggColliders = [];
+        easterEggAnimProps = {
+          waterMeshes: [],
+          floatRings: [],
+          balloons: [],
+          bacteriaHeads: [],
+          redStrobes: [],
+          portalCores: [],
+          recLeds: []
+        };
+        waterSlideRide.active = false;
+        waterSlideRide.timer = 0;
         specialGlowLights = [];
         panelInstMesh = null;
         panelFrameInstMesh = null;
@@ -6893,6 +7992,60 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             grid[z][x] = 0;
             darkZoneMap[z][x] = false;
             redZoneMap[z][x] = false;
+          }
+        }
+
+        // 6b. Carve 6 Backrooms Movie & Lore Easter Egg Chambers (5x5 = 18m x 18m each) across 6 outer sectors
+        const sectorAnchors = shuffleWithRng([
+          [4, 4],
+          [32, 4],
+          [3, 18],
+          [33, 18],
+          [4, 32],
+          [32, 32]
+        ], rng);
+        const easterEggKinds = [
+          'poolroom_cyan',
+          'poolroom_magenta',
+          'async_threshold',
+          'level_run',
+          'pitfalls_bacteria',
+          'suburban_fun'
+        ];
+        const easterEggChambers = [];
+        const easterEggAllCellSet = new Set();
+        const easterEggPropCellSet = new Set();
+        for (let ei = 0; ei < easterEggKinds.length; ei++) {
+          const [rx, rz] = sectorAnchors[ei];
+          const kind = easterEggKinds[ei];
+          easterEggChambers.push({ rx, rz, kind });
+          for (let z = rz; z < rz + 5; z++) {
+            for (let x = rx; x < rx + 5; x++) {
+              grid[z][x] = 0;
+              easterEggAllCellSet.add(`${x},${z}`);
+              if (x >= rx + 1 && x <= rx + 3 && z >= rz + 1 && z <= rz + 3) {
+                easterEggPropCellSet.add(`${x},${z}`);
+              }
+              if (kind === 'level_run') {
+                redZoneMap[z][x] = true;
+                darkZoneMap[z][x] = false;
+              } else if (kind === 'pitfalls_bacteria' || kind === 'suburban_fun') {
+                darkZoneMap[z][x] = true;
+                redZoneMap[z][x] = false;
+              } else {
+                darkZoneMap[z][x] = false;
+                redZoneMap[z][x] = false;
+              }
+            }
+          }
+          // Carve a guaranteed doorway corridor path stepping toward center spawn so every Easter Egg room is 100% reachable!
+          let curX = rx + 2;
+          let curZ = rz + 2;
+          for (let step = 0; step < 8; step++) {
+            if (curX !== spawnGx) curX += Math.sign(spawnGx - curX);
+            if (curX > 0 && curX < GRID_SIZE - 1) grid[curZ][curX] = 0;
+            if (curZ !== spawnGz) curZ += Math.sign(spawnGz - curZ);
+            if (curZ > 0 && curZ < GRID_SIZE - 1) grid[curZ][curX] = 0;
           }
         }
 
@@ -7028,8 +8181,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         levelGroup.add(panelInstMesh);
         levelGroup.add(panelHaloInstMesh);
 
-        // 9. Place Exit Threshold Door far from spawn
-        const openCells = reachable.filter(c => grid[c.gz][c.gx] === 0 && c.dist > 12);
+        // 9. Place Exit Threshold Door far from spawn (outside Easter egg set-piece rooms)
+        const nonEggFarCells = reachable.filter(c => grid[c.gz][c.gx] === 0 && c.dist > 12 && !easterEggAllCellSet.has(`${c.gx},${c.gz}`));
+        const openCells = nonEggFarCells.length > 0
+          ? nonEggFarCells
+          : reachable.filter(c => grid[c.gz][c.gx] === 0 && c.dist > 12);
         openCells.sort((a, b) => b.dist - a.dist);
         const exitCell = openCells[Math.floor(rng() * Math.min(8, openCells.length))] || reachable[reachable.length - 1];
         const exitPos = cellCenter(exitCell.gx, exitCell.gz);
@@ -7074,9 +8230,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           signLight: exitBeacon
         };
 
+        // 9b. Construct 3D Backrooms Movie Easter Egg Rooms, Water Slides & Scary Set-Pieces
+        buildBackroomsEasterEggRooms(rng, easterEggChambers);
+
         // 10. Scatter 5 VHS Tapes, Geek Bars, Rare Blueberry Lemonegg Vapes, and Batteries
         const candidates = shuffleWithRng(
-          reachable.filter(c => grid[c.gz][c.gx] === 0 && c.dist > 4.5 && (c.gx !== exitCell.gx || c.gz !== exitCell.gz)),
+          reachable.filter(c => grid[c.gz][c.gx] === 0 && c.dist > 4.5 && (c.gx !== exitCell.gx || c.gz !== exitCell.gz) && !easterEggPropCellSet.has(`${c.gx},${c.gz}`)),
           rng
         );
 
@@ -7123,7 +8282,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         // Spawn RARE Blueberry Lemonegg Vape
         const rareCount = mpState.active ? 2 : diffCfg.lemoneggCount;
         const deepCells = shuffleWithRng(
-          reachable.filter(c => grid[c.gz][c.gx] === 0 && c.dist > 13 && (c.gx !== exitCell.gx || c.gz !== exitCell.gz)),
+          reachable.filter(c => grid[c.gz][c.gx] === 0 && c.dist > 13 && (c.gx !== exitCell.gx || c.gz !== exitCell.gz) && !easterEggPropCellSet.has(`${c.gx},${c.gz}`)),
           rng
         );
         for (let i = 0; i < rareCount; i++) {
@@ -7221,6 +8380,65 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           batGroup.add(cyl);
           levelGroup.add(batGroup);
           items.push({ idx: items.length, type: 'battery', name: 'BATTERY CELL', x: pos.x, z: pos.z, mesh: batGroup, collected: false });
+        }
+
+        // Spawn Bonus Easter Egg Room Rewards (deterministic across Solo & Multiplayer!)
+        for (const ch of easterEggChambers) {
+          const rc = cellCenter(ch.rx + 2, ch.rz + 2);
+          if (ch.kind === 'poolroom_cyan') {
+            const almMesh = buildAlmondWaterMesh(true);
+            const ax = rc.x + 3.6;
+            const az = rc.z + 3.6;
+            almMesh.position.set(ax, 0.24, az);
+            levelGroup.add(almMesh);
+            items.push({
+              idx: items.length,
+              type: 'almond',
+              name: 'ALMOND WATER',
+              rarity: 'SANITY',
+              x: ax,
+              z: az,
+              mesh: almMesh,
+              collected: false
+            });
+          } else if (ch.kind === 'async_threshold') {
+            const asyncFlavor = GEEK_FLAVORS.find(f => f.id === 'peppis_hotsauce') || pickWeightedGeekFlavor(rng);
+            const gMesh = buildGeekBarMesh(asyncFlavor);
+            const gx = rc.x - 1.25;
+            const gz = rc.z + 2.45;
+            gMesh.position.set(gx, 0.24, gz);
+            levelGroup.add(gMesh);
+            items.push({
+              idx: items.length,
+              type: 'geekbar',
+              flavorId: asyncFlavor.id,
+              rarity: asyncFlavor.rarity,
+              rarityClass: asyncFlavor.rarityClass,
+              rarityColor: asyncFlavor.rarityColor,
+              boostDesc: asyncFlavor.boostDesc,
+              name: asyncFlavor.name,
+              flavorName: asyncFlavor.name,
+              bodyColor: asyncFlavor.body,
+              accentColor: asyncFlavor.accent,
+              x: gx,
+              z: gz,
+              mesh: gMesh,
+              collected: false
+            });
+          } else if (ch.kind === 'pitfalls_bacteria') {
+            const batGroup = new THREE.Group();
+            const bx = rc.x - 1.45;
+            const bz = rc.z + 1.85;
+            batGroup.position.set(bx, 0.18, bz);
+            const cyl = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.065, 0.065, 0.24, 10),
+              new THREE.MeshStandardMaterial({ color: 0x228b44, emissive: 0x0b3619, roughness: 0.35 })
+            );
+            cyl.rotation.z = Math.PI / 2;
+            batGroup.add(cyl);
+            levelGroup.add(batGroup);
+            items.push({ idx: items.length, type: 'battery', name: 'BATTERY CELL', x: bx, z: bz, mesh: batGroup, collected: false });
+          }
         }
 
         // 10b. Spawn 20 Low Wall Crawl-Vents to Hide From the Monster!
@@ -9191,7 +10409,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             inVent: player.inVent,
             downed: player.downed,
             escaped: player.escaped,
-            ghost: player.buffs.ghost > 0,
+            ghost: player.buffs.ghost > 0 || waterSlideRide.active,
             stealth: player.buffs.stealth > 0,
             reviveGrace: player.reviveGrace
           });
@@ -9544,6 +10762,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         setDownedHudState(false);
         jumpScare.active = false;
         smokeDeath.active = false;
+        waterSlideRide.active = false;
         geekSmokeRoomGroup.visible = false;
         smokeDeathOverlay.style.opacity = '0';
         jumpScareFlash.style.opacity = '0';
@@ -9620,7 +10839,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             sprinting: player.sprinting,
             inVent: player.inVent,
             jumpY: mpRound2(player.jumpY),
-            ghost: player.buffs.ghost > 0,
+            ghost: player.buffs.ghost > 0 || waterSlideRide.active,
             flashlightOn: player.flashlightOn,
             vapeHitAnim: mpRound2(player.vapeHitAnim),
             boostTimer: mpRound2(player.boostTimer),
@@ -9688,7 +10907,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             flashlightOn: player.flashlightOn,
             vapeHitAnim: mpRound2(player.vapeHitAnim),
             boostTimer: mpRound2(player.boostTimer),
-            ghost: player.buffs.ghost > 0,
+            ghost: player.buffs.ghost > 0 || waterSlideRide.active,
             stealth: player.buffs.stealth > 0,
             downed: player.downed,
             escaped: player.escaped
@@ -9998,6 +11217,34 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
               }
             }
           }
+
+          // Check custom 3D Easter Egg Set-Piece AABB Colliders (KV31 Portal, Suburban House, Water Slide Coils, etc.)
+          for (let ci = 0; ci < easterEggColliders.length; ci++) {
+            const box = easterEggColliders[ci];
+            const closestX = Math.max(box.minX, Math.min(pos.x, box.maxX));
+            const closestZ = Math.max(box.minZ, Math.min(pos.z, box.maxZ));
+            const dx = pos.x - closestX;
+            const dz = pos.z - closestZ;
+            const distSq = dx * dx + dz * dz;
+            if (distSq < radius * radius) {
+              if (distSq < 1e-8) {
+                const dLeft = pos.x - box.minX;
+                const dRight = box.maxX - pos.x;
+                const dTop = pos.z - box.minZ;
+                const dBottom = box.maxZ - pos.z;
+                const minPen = Math.min(dLeft, dRight, dTop, dBottom);
+                if (minPen === dLeft) pos.x = box.minX - radius;
+                else if (minPen === dRight) pos.x = box.maxX + radius;
+                else if (minPen === dTop) pos.z = box.minZ - radius;
+                else pos.z = box.maxZ + radius;
+              } else {
+                const dist = Math.sqrt(distSq);
+                const overlap = radius - dist;
+                pos.x += (dx / dist) * overlap;
+                pos.z += (dz / dist) * overlap;
+              }
+            }
+          }
         }
       }
 
@@ -10006,7 +11253,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // ==========================================
       function getNearestInteractable() {
         if (mpState.active && mpState.isPlayingAsTeressa) return null;
-        if (player.downed || player.escaped) return null;
+        if (player.downed || player.escaped || waterSlideRide.active) return null;
         if (player.inVent) {
           return { kind: 'vent_exit', ref: player.activeVent, dist: 0 };
         }
@@ -10049,11 +11296,81 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           }
         }
 
+        for (const ws of waterSlides) {
+          const d = Math.hypot(player.x - ws.x, player.z - ws.z);
+          if (d < Math.min(2.65, best ? bestDist : 2.65)) {
+            bestDist = d;
+            best = { kind: 'water_slide', ref: ws, dist: d };
+          }
+        }
+
+        for (const term of asyncTerminals) {
+          const d = Math.hypot(player.x - term.x, player.z - term.z);
+          if (d < Math.min(2.45, best ? bestDist : 2.45)) {
+            bestDist = d;
+            best = { kind: 'async_terminal', ref: term, dist: d };
+          }
+        }
+
         const exitDist = Math.hypot(player.x - exitDoor.x, player.z - exitDoor.z);
         if (exitDist < Math.min(2.6, best ? bestDist : 2.6) && hasLineOfSight(player.x, player.z, exitDoor.x, exitDoor.z)) {
           best = { kind: 'exit', ref: exitDoor, dist: exitDist };
         }
         return best;
+      }
+
+      function startWaterSlideRide(ws) {
+        if (!ws || waterSlideRide.active) return;
+        unlockAchievement('water_slide');
+        playWaterSlideWhoosh(false);
+        setChaseHudMode(false);
+        if (survivalMode && !mpState.active) {
+          // Escaping down the enclosed Poolrooms water slide shakes off an immediate solo chase!
+          if (entity.state === 'chase') {
+            entity.state = 'search';
+            entity.searchTimer = 4.0;
+          }
+          if (tungEntity.active && tungEntity.state === 'chase') {
+            tungEntity.state = 'patrol';
+          }
+        }
+        waterSlideRide.active = true;
+        waterSlideRide.timer = 0;
+        waterSlideRide.duration = 1.65;
+        waterSlideRide.startX = player.x;
+        waterSlideRide.startZ = player.z;
+        waterSlideRide.endX = ws.targetX;
+        waterSlideRide.endZ = ws.targetZ;
+        waterSlideRide.endYaw = ws.targetYaw || 0;
+        waterSlideRide.colorHex = ws.colorHex || 0x00e5ff;
+        waterSlideRide.destLabel = ws.destLabel || 'TWIN POOLROOM';
+        player.stamina = 100;
+        player.exhausted = false;
+        showToast('🌊 WHOOSH! RIDING POOLROOMS WATER SLIDE!', 2200, true);
+      }
+
+      const ASYNC_KV31_LOGS = [
+        '☣️ KV31 LOG #04: "MAGNETIC DISTORTION STABLE — PINGING ALL NEARBY VHS SIGNALS FOR 8s!"',
+        '☣️ KV31 LOG #19: "WARNING: BIOLOGICAL STICK-ENTITY DETECTED IN PITFALLS SECTOR!"',
+        '☣️ KV31 LOG #27: "SUBURBAN HOUSE FACADE IS AN ARCHITECTURAL MIMIC — DO NOT ENTER!"'
+      ];
+      let asyncLogCursor = 0;
+
+      function inspectAsyncTerminal(term) {
+        if (!term) return;
+        unlockAchievement('async_explorer');
+        playAsyncTerminalBeep();
+        const nowSec = performance.now() * 0.001;
+        const cooldownLeft = Math.ceil(16 - (nowSec - (term.lastUsedAt || -999)));
+        if (cooldownLeft > 0) {
+          showToast(`☣️ A-SYNC KV31 TERMINAL RECHARGING (${cooldownLeft}s)...`, 2100);
+          return;
+        }
+        term.lastUsedAt = nowSec;
+        player.buffs.radar = Math.max(player.buffs.radar || 0, 8.0);
+        const msg = ASYNC_KV31_LOGS[asyncLogCursor % ASYNC_KV31_LOGS.length];
+        asyncLogCursor++;
+        showToast(msg, 3400, true);
       }
 
       function enterVent(v) {
@@ -10411,7 +11728,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         inventoryOpen = false;
         cancelVapeDrag();
         inventoryModal.classList.add('hidden');
-        if (relock && gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !settingsOpen && !achOpen && !lbOpen && !friendsOpen && modal.classList.contains('hidden')) {
+        if (relock && gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !settingsOpen && !achOpen && !lbOpen && !accountOpen && !friendsOpen && modal.classList.contains('hidden')) {
           lockPointer();
         }
       }
@@ -10980,7 +12297,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         rebindAction = null;
         settingsModal.classList.add('hidden');
         saveUserSettings();
-        if (gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !achOpen && !lbOpen && !friendsOpen && modal.classList.contains('hidden') && mpModal.classList.contains('hidden')) {
+        if (gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !achOpen && !lbOpen && !accountOpen && !friendsOpen && modal.classList.contains('hidden') && mpModal.classList.contains('hidden')) {
           lockPointer();
         }
       }
@@ -11001,7 +12318,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       function closeAchievements() {
         achOpen = false;
         achModal.classList.add('hidden');
-        if (gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !settingsOpen && !lbOpen && !friendsOpen && modal.classList.contains('hidden') && mpModal.classList.contains('hidden')) {
+        if (gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !settingsOpen && !lbOpen && !accountOpen && !friendsOpen && modal.classList.contains('hidden') && mpModal.classList.contains('hidden')) {
           lockPointer();
         }
       }
@@ -11024,7 +12341,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       let fbConfigured = false;
       let fbInitAttempted = false;
       let fbRunsUnsub = null;
+      let fbDeletedUsersUnsub = null;
       let fbFriendshipsUnsub = null;
+      const deletedUserUids = new Set();
+      const deletedUsernamesLower = new Set();
       const friendPresenceUnsubs = new Map(); // friendUid -> unsubscribeFn
       const friendProfilesMap = new Map();    // friendUid -> userDocData
       const friendshipsMap = new Map();       // pairId -> friendshipDocData (with id)
@@ -11138,9 +12458,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             lbCloudBadge.textContent = '⚠️ Cloud Config Pending';
             lbCloudBadge.style.color = '#ffd166';
           }
+          if (accCloudBadge) {
+            accCloudBadge.textContent = '⚠️ Cloud Config Pending';
+            accCloudBadge.style.color = '#ffd166';
+          }
           if (lbCloudWarnBanner) {
             lbCloudWarnBanner.textContent = pendingTxt;
             lbCloudWarnBanner.classList.remove('hidden', 'online');
+          }
+          if (accCloudWarnBanner) {
+            accCloudWarnBanner.textContent = pendingTxt;
+            accCloudWarnBanner.classList.remove('hidden', 'online');
           }
           if (friendsNetDot) {
             friendsNetDot.textContent = '⚠️ Cloud Config Pending';
@@ -11155,7 +12483,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             lbCloudBadge.textContent = '📴 Offline (Cached View)';
             lbCloudBadge.style.color = '#ffd166';
           }
+          if (accCloudBadge) {
+            accCloudBadge.textContent = '📴 Offline';
+            accCloudBadge.style.color = '#ffd166';
+          }
           if (lbCloudWarnBanner) lbCloudWarnBanner.classList.add('hidden');
+          if (accCloudWarnBanner) accCloudWarnBanner.classList.add('hidden');
           if (friendsNetDot) {
             friendsNetDot.textContent = '📴 Offline — Reconnecting...';
             friendsNetDot.style.color = '#ffd166';
@@ -11166,7 +12499,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             lbCloudBadge.textContent = '🟢 Live Global Leaderboard';
             lbCloudBadge.style.color = '#7ae582';
           }
+          if (accCloudBadge) {
+            accCloudBadge.textContent = '🟢 Cloud Account Connected';
+            accCloudBadge.style.color = '#7ae582';
+          }
           if (lbCloudWarnBanner) lbCloudWarnBanner.classList.add('hidden');
+          if (accCloudWarnBanner) accCloudWarnBanner.classList.add('hidden');
           if (friendsNetDot) {
             friendsNetDot.textContent = '🟢 Live Social Cloud Connected';
             friendsNetDot.style.color = '#7ae582';
@@ -11259,7 +12597,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if (accountStatusLabel) {
             accountStatusLabel.innerHTML = `✅ Verified Account: <strong style="color:#ffe44d;">${safeIcon} @${safeName}</strong>`;
           }
-          if (btnAccountQuick) btnAccountQuick.textContent = '🏅 Account & Leaderboard';
+          if (btnAccountQuick) btnAccountQuick.textContent = '👤 My Account';
+          if (lbViewerAccountBanner) {
+            lbViewerAccountBanner.innerHTML = `✅ Signed in as <strong style="color:#ffe44d;">${safeIcon} @${safeName}</strong> — your escape runs post automatically!`;
+          }
+          if (btnLbGoAccount) btnLbGoAccount.textContent = '👤 Account Settings';
           if (lbAccountSignedOut) lbAccountSignedOut.classList.add('hidden');
           if (lbAccountSignedIn) lbAccountSignedIn.classList.remove('hidden');
           if (lbActiveUserLabel) {
@@ -11284,10 +12626,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if (accountStatusLabel) {
             accountStatusLabel.textContent = '👤 Guest Player — Sign in or create an account to post global run times & add friends!';
           }
-          if (btnAccountQuick) btnAccountQuick.textContent = '📝 Register / Sign In';
+          if (btnAccountQuick) btnAccountQuick.textContent = '👤 Sign In / Account';
           if (lbAccountSignedOut) lbAccountSignedOut.classList.remove('hidden');
           if (lbAccountSignedIn) lbAccountSignedIn.classList.add('hidden');
           if (lbChangePwBox) lbChangePwBox.classList.add('hidden');
+          if (deleteAccountBox) deleteAccountBox.classList.add('hidden');
+          if (lbViewerAccountBanner) {
+            lbViewerAccountBanner.textContent = '👤 Viewing as Guest — sign in via the Account tab to post escape times!';
+          }
+          if (btnLbGoAccount) btnLbGoAccount.textContent = '👤 Sign In / Account';
           if (friendsSignedOutBox) friendsSignedOutBox.classList.remove('hidden');
           if (friendsSignedInBox) friendsSignedInBox.classList.add('hidden');
           if (mpNameInput) {
@@ -11973,10 +13320,161 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (fbConfigured && fbAuth) {
           try { await fbAuth.signOut(); } catch (e) {}
         }
+        resetDeleteAccountPanel();
         syncAccountStripUI();
         renderLeaderboardTable();
         renderFriendsModalUI();
         setLbStatus('Signed out. Sign in anytime with your username or email.');
+      }
+
+      function resetDeleteAccountPanel() {
+        if (chkDelDataLost) chkDelDataLost.checked = false;
+        if (chkDelLbRemoved) chkDelLbRemoved.checked = false;
+        if (chkDelPermanent) chkDelPermanent.checked = false;
+        if (delAccountPwInput) delAccountPwInput.value = '';
+        if (btnConfirmDeleteAccount) btnConfirmDeleteAccount.disabled = true;
+        if (deleteAccountBox) deleteAccountBox.classList.add('hidden');
+      }
+
+      function syncDeleteAccountBtnState() {
+        if (!btnConfirmDeleteAccount) return;
+        const allChecked = !!(
+          chkDelDataLost && chkDelDataLost.checked &&
+          chkDelLbRemoved && chkDelLbRemoved.checked &&
+          chkDelPermanent && chkDelPermanent.checked
+        );
+        btnConfirmDeleteAccount.disabled = authBusy || !allChecked;
+      }
+
+      async function handleDeleteAccount() {
+        if (authBusy) return false;
+        if (!chkDelDataLost || !chkDelDataLost.checked || !chkDelLbRemoved || !chkDelLbRemoved.checked || !chkDelPermanent || !chkDelPermanent.checked) {
+          setLbStatus('⚠️ You must check all 3 confirmation boxes before deleting your account!', true);
+          return false;
+        }
+        const pwVal = delAccountPwInput ? String(delAccountPwInput.value || '') : '';
+        if (!pwVal) {
+          setLbStatus('⚠️ Please enter your password to confirm permanent account deletion!', true);
+          return false;
+        }
+        if (!fbConfigured || !fbAuth || !fbDb || !fbAuth.currentUser || !activeRegisteredUser || !activeRegisteredUser.uid) {
+          setLbStatus('⚠️ You must be signed in online to delete your account.', true);
+          return false;
+        }
+
+        const user = fbAuth.currentUser;
+        const uid = activeRegisteredUser.uid;
+        const uname = activeRegisteredUser.username;
+        const unameLower = activeRegisteredUser.usernameLower || uname.toLowerCase();
+
+        authBusy = true;
+        syncDeleteAccountBtnState();
+        setLbStatus('⏳ Verifying password & permanently deleting your account and leaderboard runs...', false);
+
+        try {
+          // 1. Re-authenticate so Firebase Auth permits permanent user.delete()
+          if (user.email) {
+            const cred = firebase.auth.EmailAuthProvider.credential(user.email, pwVal);
+            await user.reauthenticateWithCredential(cred);
+          }
+
+          // 2. Delete all friendships / pending requests for this UID
+          try {
+            const fSnap = await fbDb.collection('friendships').where('members', 'array-contains', uid).get();
+            if (fSnap && Array.isArray(fSnap.docs)) {
+              for (const fd of fSnap.docs) {
+                try { await fd.ref.delete(); } catch (_) {}
+              }
+            }
+          } catch (_) {}
+
+          // 3. Mark profile as permanently deleted (and scrub achievements/bestTimes) so all clients hide runs & lookup forever
+          try {
+            await fbDb.collection('users').doc(uid).update({
+              deleted: true,
+              deletedAt: firebase.firestore.FieldValue.serverTimestamp(),
+              status: 'deleted',
+              roomCode: '',
+              achievements: {},
+              bestTimes: {},
+              lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
+              clientLastSeen: 0
+            });
+          } catch (_) {}
+
+          // Also attempt physical document deletion where permitted
+          try {
+            const rSnap = await fbDb.collection('runs').where('uid', '==', uid).get();
+            if (rSnap && Array.isArray(rSnap.docs)) {
+              for (const rd of rSnap.docs) {
+                try { await rd.ref.delete(); } catch (_) {}
+              }
+            }
+          } catch (_) {}
+          try { await fbDb.collection('usernames').doc(unameLower).delete(); } catch (_) {}
+          try { await fbDb.collection('users').doc(uid).delete(); } catch (_) {}
+
+          deletedUserUids.add(uid);
+          if (unameLower) deletedUsernamesLower.add(unameLower);
+
+          // 4. Permanently delete Firebase Auth user account
+          stopSocialSubscriptions();
+          await user.delete();
+
+          // 5. Scrub all local storage caches for this account on this computer
+          try {
+            localStorage.removeItem(getScopedAchKey(uid));
+            localStorage.removeItem(getScopedBestTimesKey(uid));
+            localStorage.removeItem(getScopedRecentSquadKey(uid));
+            localStorage.removeItem(LB_ACTIVE_USER_V2_KEY);
+          } catch (_) {}
+
+          leaderboardRuns = leaderboardRuns.filter(r => r && r.uid !== uid && String(r.usernameLower || r.username || '').toLowerCase() !== unameLower);
+          activeRegisteredUser = null;
+          loadScopedAccountLocalState('');
+          saveCachedLeaderboardAndUser();
+          resetDeleteAccountPanel();
+          syncAccountStripUI();
+          renderLeaderboardTable();
+          renderFriendsModalUI();
+          setLbStatus(`🗑️ Account "@${uname}" has been permanently deleted and removed from the Global Leaderboard forever.`, false);
+          playClick();
+          return true;
+        } catch (err) {
+          setLbStatus(friendlyFirebaseError(err), true);
+          return false;
+        } finally {
+          authBusy = false;
+          syncDeleteAccountBtnState();
+        }
+      }
+
+      function startDeletedUsersSubscription() {
+        if (!fbConfigured || !fbDb) return;
+        if (fbDeletedUsersUnsub) {
+          try { fbDeletedUsersUnsub(); } catch (e) {}
+          fbDeletedUsersUnsub = null;
+        }
+        try {
+          fbDeletedUsersUnsub = fbDb
+            .collection('users')
+            .where('deleted', '==', true)
+            .onSnapshot(
+              (snap) => {
+                if (!snap || !Array.isArray(snap.docs)) return;
+                deletedUserUids.clear();
+                deletedUsernamesLower.clear();
+                for (const doc of snap.docs) {
+                  deletedUserUids.add(doc.id);
+                  const d = doc.data() || {};
+                  const uLow = String(d.usernameLower || d.username || '').toLowerCase();
+                  if (uLow) deletedUsernamesLower.add(uLow);
+                }
+                renderLeaderboardTable();
+              },
+              () => {}
+            );
+        } catch (e) {}
       }
 
       // ---------- Real-Time Global Leaderboard (`runs` collection) ----------
@@ -12154,6 +13652,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
         for (const raw of leaderboardRuns) {
           if (!raw) continue;
+          const rawLow = String(raw.usernameLower || raw.username || '').toLowerCase();
+          if ((raw.uid && deletedUserUids.has(raw.uid)) || (rawLow && deletedUsernamesLower.has(rawLow))) continue;
           const rMode = (raw.mode === 'CO-OP' || (Number(raw.squadSize) >= 2)) ? 'CO-OP' : 'SOLO';
           if (rMode === 'CO-OP') {
             if (raw.matchKey) {
@@ -12224,6 +13724,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           }
         }
         for (const c of unkeyedClusters) {
+          // Filter out any deleted player names from Co-Op squad bars
+          if (Array.isArray(c.squadNames)) {
+            c.squadNames = c.squadNames.filter(n => !deletedUsernamesLower.has(String(n || '').toLowerCase()));
+          }
+          if (c.squadNames.length === 0) continue;
           // If an old solo lobby was mistakenly tagged CO-OP with only 1 player, treat it as SOLO
           if (c.squadNames.length < 2 && (Number(c.squadSize) || 1) < 2) {
             c.mode = 'SOLO';
@@ -12476,6 +13981,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           lbOpen = false;
           if (leaderboardModal) leaderboardModal.classList.add('hidden');
         }
+        if (accountOpen) {
+          accountOpen = false;
+          if (accountModal) accountModal.classList.add('hidden');
+        }
         if (settingsOpen) {
           settingsOpen = false;
           if (settingsModal) settingsModal.classList.add('hidden');
@@ -12584,6 +14093,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           }
           const doc = qSnap.docs[0];
           const d = doc.data() || {};
+          if (d.deleted || deletedUserUids.has(doc.id)) {
+            setFriendsStatus(`❌ Account "@${raw}" has been deleted.`, true);
+            return false;
+          }
           const ok = await sendFriendRequestToTargetUser(doc.id, d.username || raw, d.icon || '⚡');
           if (ok && friendCodeInput) friendCodeInput.value = '';
           return ok;
@@ -12678,7 +14191,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             for (const doc of snap.docs) {
               if (doc.id === myUid) continue;
               const d = doc.data() || {};
-              if (!d.username) continue;
+              if (!d.username || d.deleted || deletedUserUids.has(doc.id)) continue;
               friendProfilesMap.set(doc.id, d);
               list.push(Object.assign({ uid: doc.id }, d));
             }
@@ -12962,23 +14475,43 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
       }
 
-      // ---------- Open / Close Leaderboard & Friends Modals ----------
+      // ---------- Open / Close Account, Leaderboard & Friends Modals ----------
+      function openAccountModal() {
+        initAudio();
+        cancelVapeDrag();
+        accountOpen = true;
+        for (const k in keys) keys[k] = false;
+        setLbStatus('');
+        resetDeleteAccountPanel();
+        syncAccountStripUI();
+        if (accountModal) accountModal.classList.remove('hidden');
+        if (document.pointerLockElement) document.exitPointerLock();
+      }
+
+      function closeAccountModal(allowRelock = true) {
+        accountOpen = false;
+        resetDeleteAccountPanel();
+        if (accountModal) accountModal.classList.add('hidden');
+        if (allowRelock && gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !settingsOpen && !achOpen && !lbOpen && !friendsOpen && modal.classList.contains('hidden') && mpModal.classList.contains('hidden')) {
+          lockPointer();
+        }
+      }
+
       function openLeaderboard() {
         initAudio();
         cancelVapeDrag();
         lbOpen = true;
         for (const k in keys) keys[k] = false;
-        setLbStatus('');
         syncAccountStripUI();
         renderLeaderboardTable();
         leaderboardModal.classList.remove('hidden');
         if (document.pointerLockElement) document.exitPointerLock();
       }
 
-      function closeLeaderboard() {
+      function closeLeaderboard(allowRelock = true) {
         lbOpen = false;
         leaderboardModal.classList.add('hidden');
-        if (gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !settingsOpen && !achOpen && !friendsOpen && modal.classList.contains('hidden') && mpModal.classList.contains('hidden')) {
+        if (allowRelock && gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !settingsOpen && !achOpen && !accountOpen && !friendsOpen && modal.classList.contains('hidden') && mpModal.classList.contains('hidden')) {
           lockPointer();
         }
       }
@@ -12998,7 +14531,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       function closeFriendsModal(allowRelock = true) {
         friendsOpen = false;
         friendsModal.classList.add('hidden');
-        if (allowRelock && gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !settingsOpen && !achOpen && !lbOpen && modal.classList.contains('hidden') && mpModal.classList.contains('hidden')) {
+        if (allowRelock && gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !settingsOpen && !achOpen && !lbOpen && !accountOpen && modal.classList.contains('hidden') && mpModal.classList.contains('hidden')) {
           lockPointer();
         }
       }
@@ -13024,6 +14557,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             });
           }
           syncCloudStatusBadges();
+          startDeletedUsersSubscription();
           startLiveLeaderboardSubscription();
 
           fbAuth.onAuthStateChanged((user) => {
@@ -13098,11 +14632,52 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       });
 
       // ---------- Wire All Account, Leaderboard & Friends UI Events ----------
+      if (btnOpenAccountStart) btnOpenAccountStart.addEventListener('click', openAccountModal);
+      if (btnOpenAccountPause) btnOpenAccountPause.addEventListener('click', openAccountModal);
+      if (btnAccountQuick) btnAccountQuick.addEventListener('click', openAccountModal);
+      if (btnCloseAccount) btnCloseAccount.addEventListener('click', () => closeAccountModal(true));
+      if (btnAccountGoLb) {
+        btnAccountGoLb.addEventListener('click', () => {
+          playClick();
+          closeAccountModal(false);
+          openLeaderboard();
+        });
+      }
+      if (btnLbGoAccount) {
+        btnLbGoAccount.addEventListener('click', () => {
+          playClick();
+          closeLeaderboard(false);
+          openAccountModal();
+          if (!activeRegisteredUser && lbUsernameInput) setTimeout(() => lbUsernameInput.focus(), 25);
+        });
+      }
+
       if (btnOpenLbStart) btnOpenLbStart.addEventListener('click', openLeaderboard);
       if (btnOpenLbPause) btnOpenLbPause.addEventListener('click', openLeaderboard);
       if (btnOpenLbMpEnd) btnOpenLbMpEnd.addEventListener('click', openLeaderboard);
-      if (btnAccountQuick) btnAccountQuick.addEventListener('click', openLeaderboard);
-      if (btnCloseLb) btnCloseLb.addEventListener('click', closeLeaderboard);
+      if (btnCloseLb) btnCloseLb.addEventListener('click', () => closeLeaderboard(true));
+
+      if (btnToggleDeleteAccount && deleteAccountBox) {
+        btnToggleDeleteAccount.addEventListener('click', () => {
+          playClick();
+          if (lbChangePwBox) lbChangePwBox.classList.add('hidden');
+          const willShow = deleteAccountBox.classList.contains('hidden');
+          resetDeleteAccountPanel();
+          if (willShow) deleteAccountBox.classList.remove('hidden');
+        });
+      }
+      if (btnCancelDeleteAccount) {
+        btnCancelDeleteAccount.addEventListener('click', () => {
+          playClick();
+          resetDeleteAccountPanel();
+        });
+      }
+      for (const chkEl of [chkDelDataLost, chkDelLbRemoved, chkDelPermanent]) {
+        if (chkEl) chkEl.addEventListener('change', syncDeleteAccountBtnState);
+      }
+      if (btnConfirmDeleteAccount) {
+        btnConfirmDeleteAccount.addEventListener('click', () => { handleDeleteAccount(); });
+      }
 
       if (tabAuthSignIn) tabAuthSignIn.addEventListener('click', () => { playClick(); setLbAuthMode('signin'); });
       if (tabAuthSignUp) tabAuthSignUp.addEventListener('click', () => { playClick(); setLbAuthMode('signup'); });
@@ -13146,12 +14721,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         });
       }
 
-      bindModalInputKeys(lbUsernameInput, () => registerOrSignInAccount(), closeLeaderboard);
-      bindModalInputKeys(lbEmailInput, () => registerOrSignInAccount(), closeLeaderboard);
-      bindModalInputKeys(lbPinInput, () => registerOrSignInAccount(), closeLeaderboard);
-      bindModalInputKeys(lbForgotInput, () => handleSendPasswordReset(), closeLeaderboard);
-      bindModalInputKeys(lbOldPwInput, () => handleChangePassword(), closeLeaderboard);
-      bindModalInputKeys(lbNewPwInput, () => handleChangePassword(), closeLeaderboard);
+      bindModalInputKeys(lbUsernameInput, () => registerOrSignInAccount(), () => closeAccountModal(true));
+      bindModalInputKeys(lbEmailInput, () => registerOrSignInAccount(), () => closeAccountModal(true));
+      bindModalInputKeys(lbPinInput, () => registerOrSignInAccount(), () => closeAccountModal(true));
+      bindModalInputKeys(lbForgotInput, () => handleSendPasswordReset(), () => closeAccountModal(true));
+      bindModalInputKeys(lbOldPwInput, () => handleChangePassword(), () => closeAccountModal(true));
+      bindModalInputKeys(lbNewPwInput, () => handleChangePassword(), () => closeAccountModal(true));
+      bindModalInputKeys(delAccountPwInput, () => handleDeleteAccount(), () => closeAccountModal(true));
 
       if (lbUsernameInput) {
         lbUsernameInput.addEventListener('input', () => {
@@ -13199,7 +14775,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         btnFriendsGoSignIn.addEventListener('click', () => {
           playClick();
           closeFriendsModal(false);
-          openLeaderboard();
+          openAccountModal();
           if (lbUsernameInput) setTimeout(() => lbUsernameInput.focus(), 25);
         });
       }
@@ -13312,7 +14888,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
               const el = qId(showId);
               if (el && el.classList) el.classList.remove('hidden');
             }
-            for (const hideId of ['pauseButtons', 'mpEndButtons', 'mpModal', 'inventoryModal', 'settingsModal', 'achModal', 'leaderboardModal', 'friendsModal', 'friendInviteBanner', 'playerLookupWrap', 'friendWhisperBox', 'lbChangePwBox', 'lowSanityAlert', 'downedHudBanner', 'squadHud', 'mpChatWrap', 'dragGhostCard']) {
+            for (const hideId of ['pauseButtons', 'mpEndButtons', 'mpModal', 'inventoryModal', 'settingsModal', 'achModal', 'accountModal', 'leaderboardModal', 'friendsModal', 'friendInviteBanner', 'playerLookupWrap', 'friendWhisperBox', 'lbChangePwBox', 'deleteAccountBox', 'lowSanityAlert', 'downedHudBanner', 'squadHud', 'mpChatWrap', 'dragGhostCard']) {
               const el = qId(hideId);
               if (el && el.classList) el.classList.add('hidden');
             }
@@ -13553,6 +15129,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           exitVent();
           return;
         }
+        if (target.kind === 'water_slide') {
+          startWaterSlideRide(target.ref);
+          return;
+        }
+        if (target.kind === 'async_terminal') {
+          inspectAsyncTerminal(target.ref);
+          return;
+        }
 
         if (target.kind === 'item') {
           const it = target.ref;
@@ -13681,6 +15265,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           !settingsOpen &&
           !achOpen &&
           !lbOpen &&
+          !accountOpen &&
           !friendsOpen &&
           modal.classList.contains('hidden') &&
           mpModal.classList.contains('hidden');
@@ -13703,6 +15288,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           !settingsOpen &&
           !achOpen &&
           !lbOpen &&
+          !accountOpen &&
           !friendsOpen &&
           modal.classList.contains('hidden') &&
           mpModal.classList.contains('hidden');
@@ -13745,7 +15331,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           pointerLockFallback = true;
         }
         setTimeout(() => {
-          if (gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && modal.classList.contains('hidden') && mpModal.classList.contains('hidden') && !inventoryOpen && !mpState.chatOpen && !settingsOpen && !achOpen && !lbOpen && !friendsOpen && document.pointerLockElement !== canvas) {
+          if (gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && modal.classList.contains('hidden') && mpModal.classList.contains('hidden') && !inventoryOpen && !mpState.chatOpen && !settingsOpen && !achOpen && !lbOpen && !accountOpen && !friendsOpen && document.pointerLockElement !== canvas) {
             pointerLockFallback = true;
           }
         }, 250);
@@ -13771,6 +15357,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         modal.classList.add('hidden');
         mpModal.classList.add('hidden');
         if (friendsOpen) closeFriendsModal(false);
+        if (accountOpen) closeAccountModal(false);
+        if (lbOpen) closeLeaderboard(false);
         lockPointer();
       }
 
@@ -13893,7 +15481,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
 
       function triggerLethalJumpScare(catcher = 'teressa') {
-        if (jumpScare.active || smokeDeath.active || gameOverState) return;
+        if (jumpScare.active || smokeDeath.active || gameOverState || waterSlideRide.active) return;
         for (const k in keys) keys[k] = false;
         setChaseHudMode(false);
         stopAllVoiceClips();
@@ -13957,6 +15545,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         setDownedHudState(false);
         jumpScare.active = false;
         smokeDeath.active = false;
+        waterSlideRide.active = false;
         geekSmokeRoomGroup.visible = false;
         smokeDeathOverlay.style.opacity = '0';
         hideLowSanityWarning();
@@ -14138,6 +15727,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           lbOpen = false;
           leaderboardModal.classList.add('hidden');
         }
+        if (accountOpen) {
+          accountOpen = false;
+          if (accountModal) accountModal.classList.add('hidden');
+        }
         if (friendsOpen) {
           friendsOpen = false;
           friendsModal.classList.add('hidden');
@@ -14149,6 +15742,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         gameOverState = false;
         jumpScare.active = false;
         smokeDeath.active = false;
+        waterSlideRide.active = false;
         geekSmokeRoomGroup.visible = false;
         smokeDeathOverlay.style.opacity = '0';
         hideLowSanityWarning();
@@ -14207,7 +15801,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         mpState.chatOpen = false;
         mpChatInput.classList.add('hidden');
         mpChatInput.blur();
-        if (relock && gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !settingsOpen && !achOpen && !lbOpen && !friendsOpen && modal.classList.contains('hidden') && mpModal.classList.contains('hidden')) {
+        if (relock && gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !settingsOpen && !achOpen && !lbOpen && !accountOpen && !friendsOpen && modal.classList.contains('hidden') && mpModal.classList.contains('hidden')) {
           lockPointer();
         }
       }
@@ -14377,7 +15971,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
       canvas.addEventListener('click', () => {
         if (document.pointerLockElement === canvas) return;
-        if (gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !mpState.chatOpen && !settingsOpen && !achOpen && !lbOpen && !friendsOpen && modal.classList.contains('hidden') && mpModal.classList.contains('hidden')) {
+        if (gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !mpState.chatOpen && !settingsOpen && !achOpen && !lbOpen && !accountOpen && !friendsOpen && modal.classList.contains('hidden') && mpModal.classList.contains('hidden')) {
           lockPointer();
         }
       });
@@ -14414,7 +16008,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           modal.classList.add('hidden');
           if (inventoryOpen) closeInventory(false);
           if (mpState.chatOpen) closeMpChat(false);
-        } else if (!pointerLockFallback && gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !mpState.chatOpen && !settingsOpen && !achOpen && !lbOpen && !friendsOpen && mpModal.classList.contains('hidden')) {
+        } else if (!pointerLockFallback && gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !mpState.chatOpen && !settingsOpen && !achOpen && !lbOpen && !accountOpen && !friendsOpen && mpModal.classList.contains('hidden')) {
           showPauseMenu();
         }
       });
@@ -14492,9 +16086,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           return;
         }
         if (friendsOpen) return;
+        if (accountOpen && code === 'Escape') {
+          if (e) e.preventDefault();
+          closeAccountModal(true);
+          return;
+        }
+        if (accountOpen) return;
         if (lbOpen && code === 'Escape') {
           if (e) e.preventDefault();
-          closeLeaderboard();
+          closeLeaderboard(true);
           return;
         }
         if (lbOpen) return;
@@ -15068,6 +16668,59 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         flashFillLight.intensity = (nvOn ? 2.2 : 1.35) * batFlicker;
         fpFlashBeam.visible = gfxState.useAtmos && flashlight.visible && !player.inVent;
 
+        // If whooshing through an enclosed Poolrooms Fiberglass Water Slide, bank & sweep across the map!
+        if (waterSlideRide.active) {
+          waterSlideRide.timer += dt;
+          const rawT = Math.min(1, waterSlideRide.timer / Math.max(0.2, waterSlideRide.duration));
+          const smoothT = rawT * rawT * (3 - 2 * rawT);
+          heldVapeGroup.visible = false;
+          fpFlashBeam.visible = false;
+          player.stamina = 100;
+          player.exhausted = false;
+          player.sanity = Math.min(100, player.sanity + 6.5 * dt);
+
+          const lateralCurve = Math.sin(rawT * Math.PI * 3) * 1.45 * (1 - rawT * 0.4);
+          const slideX = waterSlideRide.startX + (waterSlideRide.endX - waterSlideRide.startX) * smoothT + lateralCurve;
+          const slideZ = waterSlideRide.startZ + (waterSlideRide.endZ - waterSlideRide.startZ) * smoothT;
+          const slideY = 2.45 - smoothT * 1.35 + Math.sin(rawT * Math.PI * 4) * 0.18;
+
+          player.x = slideX;
+          player.z = slideZ;
+          const dirYaw = Math.atan2(-(waterSlideRide.endX - waterSlideRide.startX), -(waterSlideRide.endZ - waterSlideRide.startZ));
+          camera.position.set(slideX, Math.max(0.72, Math.min(WALL_H - 0.30, slideY)), slideZ);
+          camera.rotation.y = dirYaw + Math.sin(rawT * Math.PI * 3) * 0.24;
+          camera.rotation.x = -0.14;
+          camera.rotation.z = Math.sin(rawT * Math.PI * 3) * 0.26;
+          const slideFov = userSettings.baseFov + 22 * Math.sin(rawT * Math.PI);
+          camera.fov += (slideFov - camera.fov) * Math.min(1, dt * 14);
+          camera.updateProjectionMatrix();
+
+          vapeBoostOverlay.style.opacity = (0.42 + Math.sin(rawT * Math.PI) * 0.25).toFixed(2);
+          reticle.classList.remove('interact');
+          promptText.style.display = 'block';
+          promptText.textContent = '🌊 RIDING POOLROOMS WATER SLIDE...';
+          staminaLabel.textContent = 'WATER SLIDE 🌊';
+          staminaLabel.style.color = '#5ce1e6';
+          staminaFill.style.background = 'linear-gradient(90deg, #00e5ff, #ff55b8)';
+          staminaFill.style.width = '100%';
+          batteryFill.style.width = player.battery.toFixed(1) + '%';
+          sanityFill.style.width = player.sanity.toFixed(1) + '%';
+
+          if (rawT >= 1) {
+            waterSlideRide.active = false;
+            player.x = waterSlideRide.endX;
+            player.z = waterSlideRide.endZ;
+            resolveWorldCollision(player, PLAYER_R);
+            player.yaw = waterSlideRide.endYaw;
+            player.pitch = 0;
+            camera.rotation.z = 0;
+            vapeBoostOverlay.style.opacity = '0';
+            playWaterSlideWhoosh(true);
+            showToast('💦 SPLASHED DOWN IN THE TWIN POOLROOM! (+SANITY & FULL STAMINA)', 2600, true);
+          }
+          return;
+        }
+
         // If tucked inside a wall crawl-vent, lock position inside duct & peek through louvers!
         if (player.inVent && player.activeVent) {
           const v = player.activeVent;
@@ -15346,6 +16999,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             promptText.textContent = `🆘 [E] REVIVE ${nearest.ref.name}!`;
           } else if (nearest.kind === 'vent') {
             promptText.textContent = '[E] HIDE IN VENT';
+          } else if (nearest.kind === 'water_slide') {
+            promptText.textContent = '🌊 [E] RIDE POOLROOMS WATER SLIDE!';
+          } else if (nearest.kind === 'async_terminal') {
+            promptText.textContent = '☣️ [E] SCAN A-SYNC KV31 TERMINAL (8s VHS RADAR)';
           } else if (nearest.kind === 'item') {
             promptText.textContent = nearest.ref.type === 'almond'
               ? '[E] PICK UP ALMOND WATER (RESTORES SANITY)'
@@ -15391,6 +17048,65 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
         if (exitDoor && exitDoor.signLight) {
           exitDoor.signLight.visible = gfxState.useExtraLights || !!exitDoor.unlocked;
+        }
+
+        // Backrooms Movie Easter Egg Room Discovery Toasts, Poolrooms Sanity Calm & 3D Prop Animations
+        if (gameStarted && !gameOverState) {
+          for (let zi = 0; zi < easterEggZones.length; zi++) {
+            const zn = easterEggZones[zi];
+            if (player.x >= zn.minX && player.x <= zn.maxX && player.z >= zn.minZ && player.z <= zn.maxZ) {
+              if (!zn.discovered) {
+                zn.discovered = true;
+                showToast(zn.toastMsg, 3300, true);
+              }
+              // Standing in the serene turquoise Poolrooms gently calms your nerves outside chases!
+              if (zn.kind === 'poolroom' && !(mpState.active && mpState.isPlayingAsTeressa)) {
+                const chasedNow = survivalMode && (entity.state === 'chase' || (tungEntity.active && tungEntity.state === 'chase'));
+                if (!chasedNow && player.sanity > 0 && player.sanity < 100) {
+                  player.sanity = Math.min(100, player.sanity + 3.2 * dt);
+                }
+              }
+            }
+          }
+        }
+
+        for (let wi = 0; wi < easterEggAnimProps.waterMeshes.length; wi++) {
+          const wm = easterEggAnimProps.waterMeshes[wi];
+          wm.mesh.position.y = wm.baseY + Math.sin(timeSec * 2.1 + wm.phase) * 0.018;
+        }
+        for (let fi = 0; fi < easterEggAnimProps.floatRings.length; fi++) {
+          const fr = easterEggAnimProps.floatRings[fi];
+          fr.mesh.position.y = 0.20 + Math.sin(timeSec * 2.4 + fr.phase) * 0.028;
+          fr.mesh.rotation.z = timeSec * 0.35 + fr.phase;
+        }
+        for (let bi = 0; bi < easterEggAnimProps.balloons.length; bi++) {
+          const bl = easterEggAnimProps.balloons[bi];
+          bl.group.position.y = bl.baseY + Math.sin(timeSec * 1.9 + bl.phase) * 0.11;
+          bl.group.rotation.z = Math.sin(timeSec * 1.3 + bl.phase) * 0.06;
+        }
+        for (let pi = 0; pi < easterEggAnimProps.portalCores.length; pi++) {
+          const pc = easterEggAnimProps.portalCores[pi];
+          pc.ring.rotation.z = timeSec * 1.8;
+          pc.ring.scale.setScalar(1 + Math.sin(timeSec * 3.6) * 0.06);
+          pc.plane.material.opacity = 0.34 + Math.sin(timeSec * 4.5) * 0.14;
+        }
+        for (let si = 0; si < easterEggAnimProps.redStrobes.length; si++) {
+          const rs = easterEggAnimProps.redStrobes[si];
+          const pulse = 0.5 + 0.5 * Math.sin(timeSec * 9.5);
+          if (rs.light && gfxState.useExtraLights) {
+            rs.light.visible = true;
+            rs.light.intensity = 0.6 + pulse * 3.2;
+          }
+        }
+        const recBlinkOn = (Math.floor(timeSec * 2.4) % 2) === 0;
+        for (let ri = 0; ri < easterEggAnimProps.recLeds.length; ri++) {
+          easterEggAnimProps.recLeds[ri].visible = recBlinkOn;
+        }
+        for (let hi = 0; hi < easterEggAnimProps.bacteriaHeads.length; hi++) {
+          const bh = easterEggAnimProps.bacteriaHeads[hi];
+          const lookYaw = Math.atan2(player.x - bh.worldX, player.z - bh.worldZ);
+          bh.head.rotation.y = lookYaw;
+          bh.head.rotation.z = Math.sin(timeSec * 2.7 + hi) * 0.12;
         }
 
         // Animate 3D Floating Liminal Dust Motes gently around player (High / Ultra)
@@ -15636,7 +17352,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
                 crouching: player.crouching,
                 sprinting: player.sprinting,
                 inVent: player.inVent,
-                ghost: player.buffs.ghost > 0,
+                ghost: player.buffs.ghost > 0 || waterSlideRide.active,
                 stealth: player.buffs.stealth > 0,
                 reviveGrace: player.reviveGrace
               }];
@@ -16128,7 +17844,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
                 crouching: player.crouching,
                 sprinting: player.sprinting,
                 inVent: player.inVent,
-                ghost: player.buffs.ghost > 0,
+                ghost: player.buffs.ghost > 0 || waterSlideRide.active,
                 stealth: player.buffs.stealth > 0,
                 reviveGrace: player.reviveGrace
               }];
