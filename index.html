@@ -1264,7 +1264,7 @@
       backdrop-filter: blur(6px);
     }
     .ach-card {
-      max-width: 680px;
+      max-width: 760px;
       width: 94%;
       max-height: 88vh;
       overflow-y: auto;
@@ -2328,7 +2328,6 @@
         <button class="btn secondary" id="btnOpenLbStart">🏅 Leaderboard</button>
         <button class="btn secondary" id="btnOpenAchStart">🏆 Achievements</button>
         <button class="btn secondary" id="btnOpenSettingsStart">⚙️ Settings</button>
-        <button class="btn dl-btn" id="btnDownloadGame" title="Download standalone desktop build to play directly on your computer">⬇️ Download Game</button>
       </div>
 
       <div class="btn-row hidden" id="mpEndButtons">
@@ -2344,7 +2343,6 @@
         <button class="btn secondary" id="btnOpenLbPause">🏅 Leaderboard</button>
         <button class="btn secondary" id="btnOpenAchPause">🏆 Achievements</button>
         <button class="btn secondary" id="btnOpenSettingsPause">⚙️ Settings</button>
-        <button class="btn dl-btn" id="btnDownloadGamePause">⬇️ Download Game</button>
         <button class="btn secondary" id="btnFullscreenToggle">⛶ Fullscreen</button>
         <button class="btn secondary" id="btnRestart">🏠 Back to Home Screen</button>
       </div>
@@ -2464,14 +2462,34 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         { id: 'win_normal', icon: '🟡', title: 'Tape Archivist', desc: 'Escape Teressa\'s Labyrinth on Normal mode.' },
         { id: 'win_hard', icon: '🟠', title: 'Hardened Runner', desc: 'Escape Teressa\'s Labyrinth on Hard mode.' },
         { id: 'win_nightmare', icon: '💀', title: 'Nightmare Conqueror', desc: 'Beat the terrifying Nightmare mode (Teressa + Tung Tung Tung Sahur)!' },
+        { id: 'grand_champion', icon: '👑', title: 'Backrooms Legend', desc: 'Escape on ALL 4 Survival difficulties (Easy, Normal, Hard & Nightmare)!' },
+        { id: 'first_tape', icon: '📼', title: 'Roll the Tape', desc: 'Recover your first VHS tape inside the Backrooms.' },
+        { id: 'unlock_exit', icon: '🚪', title: 'Break the Seal', desc: 'Collect every VHS tape in a run to unlock the Exit Door.' },
+        { id: 'vent_rat', icon: '🕳️', title: 'Vent Rat', desc: 'Crawl inside a metal ventilation duct [E] to hide.' },
+        { id: 'vent_juke', icon: '🕵️', title: 'Now You See Me', desc: 'Slip into a vent to shake off an active chase!' },
+        { id: 'battery_up', icon: '🔋', title: 'Fully Charged', desc: 'Scavenge a spare battery to recharge your flashlight.' },
         { id: 'almond_first', icon: '🥛', title: 'Refreshing Almond Sip', desc: 'Drink an Almond Water to restore lost sanity.' },
         { id: 'almond_3', icon: '🧠', title: 'Sanity Anchor', desc: 'Drink 3 Almond Waters in a single survival run.' },
+        { id: 'sanity_clutch', icon: '💓', title: 'Back From the Brink', desc: 'Drop below 20% critical Sanity and heal back up before phasing out!' },
         { id: 'almond_vape', icon: '♾️', title: 'Infinite Almond Rush', desc: 'Hit the Almond Water Vape for Infinite Sprint & Sanity recovery.' },
-        { id: 'smoke_death', icon: '💨', title: 'Hotboxed Into Oblivion', desc: 'Hit 0% sanity, phase into the Geek Bar Room, and die from smoke.' },
         { id: 'lemonegg_puff', icon: '🫐', title: 'Lemon & Blueberry', desc: 'Hit the Legendary Blueberry Lemonegg Vape.' },
+        { id: 'phantom_puff', icon: '🫥', title: 'Invisible Man', desc: 'Hit the Fcuking Fab Vape to turn completely invisible for 6 seconds.' },
+        { id: 'dragon_puff', icon: '🐉', title: 'Dragon Breath', desc: 'Hit a Dragon Melon Geek Bar for an 8-second Dragon Rush.' },
+        { id: 'cloud_chaser', icon: '☁️', title: 'Cloud Chaser', desc: 'Hit 5 Vapes during a single run.' },
+        { id: 'flavor_sampler', icon: '🌈', title: 'Flavor Connoisseur', desc: 'Hit 5 different Vape flavors in a single run.' },
+        { id: 'hoarder', icon: '🎒', title: 'Loot Goblin', desc: 'Carry 8 or more Vapes & Almond Waters at the same time.' },
+        { id: 'smoke_death', icon: '💨', title: 'Hotboxed Into Oblivion', desc: 'Hit 0% sanity, phase into the Geek Bar Room, and die from smoke.' },
+        { id: 'caught_teressa', icon: '😱', title: 'Face to Face', desc: 'Come face-to-face with Teressa Larzelere\'s jump-scare.' },
+        { id: 'caught_tung', icon: '🏏', title: 'BONK!', desc: 'Get whacked by Tung Tung Tung Sahur\'s wooden bat in Nightmare mode.' },
         { id: 'tung_escape', icon: '🪵', title: 'Outran Tung Tung Sahur', desc: 'Survive a chase from Tung Tung Tung Sahur in Nightmare mode and escape!' },
         { id: 'hard_ghost', icon: '👻', title: 'Phantom of the Maze', desc: 'Escape on Hard or Nightmare without ever triggering a chase!' },
-        { id: 'nightmare_speed', icon: '⚡', title: 'Nightmare Blitz', desc: 'Escape Nightmare mode in under 4 minutes!' }
+        { id: 'nightmare_speed', icon: '⚡', title: 'Nightmare Blitz', desc: 'Escape Nightmare mode in under 4 minutes!' },
+        { id: 'speed_demon', icon: '⏱️', title: 'Sub-2 Speedrunner', desc: 'Escape any Survival difficulty in under 2 minutes (02:00.00)!' },
+        { id: 'sober_escape', icon: '🚭', title: 'Iron Lungs', desc: 'Escape a Survival run without hitting a single Vape!' },
+        { id: 'dark_escape', icon: '🌑', title: 'Lights Out', desc: 'Turn off your flashlight [F] at the start and escape using under 6s of light!' },
+        { id: 'coop_escape', icon: '🤝', title: 'No One Left Behind', desc: 'Escape a Multiplayer Co-Op match with friends.' },
+        { id: 'field_medic', icon: '🚑', title: 'Field Medic', desc: 'Revive a downed friend during a Multiplayer match.' },
+        { id: 'play_as_teressa', icon: '🍏', title: 'I Am Teressa Now', desc: 'Catch a friend while playing AS Teressa Larzelere in Multiplayer Versus!' }
       ];
 
       // Cell types: 0 = open carpet, 1 = full wall, 2 = freestanding square pillar
@@ -2870,6 +2888,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         achPopup.classList.add('show');
         clearTimeout(achPopupTimer);
         achPopupTimer = setTimeout(() => { achPopup.classList.remove('show'); }, 4000);
+        if (
+          id !== 'grand_champion' &&
+          unlockedAchievements.win_easy &&
+          unlockedAchievements.win_normal &&
+          unlockedAchievements.win_hard &&
+          unlockedAchievements.win_nightmare &&
+          !unlockedAchievements.grand_champion
+        ) {
+          setTimeout(() => unlockAchievement('grand_champion'), 1200);
+        }
         return true;
       }
       function renderAchievementsUI() {
@@ -6445,6 +6473,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         sanityGrace: 0,
         almondsDrunkThisRun: 0,
         chasesTriggered: 0,
+        vapesHitThisRun: 0,
+        flavorsHitThisRun: new Set(),
+        flashlightOnSec: 0,
         lowSanityWarned: false,
         tapes: 0,
         bobPhase: 0,
@@ -7254,6 +7285,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         player.sanityGrace = 0;
         player.almondsDrunkThisRun = 0;
         player.chasesTriggered = 0;
+        player.vapesHitThisRun = 0;
+        player.flavorsHitThisRun = new Set();
+        player.flashlightOnSec = 0;
         player.lowSanityWarned = false;
         player.critSanityAlarmAccum = 0;
         smokeDeath.active = false;
@@ -8962,6 +8996,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (it.type === 'tape') {
           mpState.sharedTapes = Math.min(TOTAL_TAPES, mpState.sharedTapes + 1);
           player.tapes = mpState.sharedTapes;
+          if (collectorId === mpState.myId) unlockAchievement('first_tape');
           playPickupSound(true);
           updateObjectiveHUD();
           if (mpState.isHost && survivalMode && !mpState.isPlayingAsTeressa) {
@@ -8969,6 +9004,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             setEntityPatrolTarget(tc.gx, tc.gz);
           }
           if (player.tapes >= TOTAL_TAPES) {
+            unlockAchievement('unlock_exit');
             exitDoor.unlocked = true;
             exitDoor.doorMat.color.setHex(0x1b5e32);
             exitDoor.doorMat.emissive.setHex(0x0b3b1b);
@@ -8983,6 +9019,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         } else if (it.type === 'battery') {
           if (collectorId === mpState.myId) {
             player.battery = Math.min(100, player.battery + 50);
+            unlockAchievement('battery_up');
             playPickupSound(false);
             showToast('🔋 +50% Battery', 1800);
           }
@@ -9878,6 +9915,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
 
       function enterVent(v) {
+        const wasBeingChased = survivalMode && (entity.state === 'chase' || (tungEntity.active && tungEntity.state === 'chase'));
+        unlockAchievement('vent_rat');
+        if (wasBeingChased) unlockAchievement('vent_juke');
         setChaseHudMode(false);
         playVentSound();
         player.inVent = true;
@@ -10069,6 +10109,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           showToast(`💨 +1 ${shortName}${equipped ? ' · [Q]' : ''}`, 1900);
         }
         updateVapeHUD();
+        if ((player.handVape ? 1 : 0) + player.inventory.length >= 8) {
+          unlockAchievement('hoarder');
+        }
         if (inventoryOpen) renderInventoryUI();
       }
 
@@ -10263,7 +10306,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             player.buffs.radar = 8;
             msg = '📡 Tape Radar (8s) + Sanity';
             break;
-          case 'almond_water':
+          case 'almond_water': {
+            const wasCritSanity = survivalMode && player.sanity < 20;
             player.stamina = 100; player.exhausted = false;
             player.sanity = Math.min(100, player.sanity + 65);
             player.sanityGrace = Math.max(player.sanityGrace, 8.0);
@@ -10273,16 +10317,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             player.buffs.icelung = Math.max(player.buffs.icelung, 18);
             playAlmondDrinkSound();
             unlockAchievement('almond_vape');
+            if (wasCritSanity) unlockAchievement('sanity_clutch');
             msg = '🥛♾️ Almond Vape · 18s Inf-Sprint + Sanity!';
             break;
+          }
           case 'dragon_melon':
             player.stamina = 100; player.exhausted = false; player.sanity = 100;
             player.buffs.dragon = 8;
+            unlockAchievement('dragon_puff');
             msg = '🐉 Dragon Rush · 8s Speed Boost!';
             break;
           case 'fcuking_fab':
             player.stamina = 100; player.exhausted = false; player.battery = 100;
             player.buffs.ghost = 6;
+            unlockAchievement('phantom_puff');
             msg = '👻 Phantom · 6s Invisible!';
             break;
           default:
@@ -10332,6 +10380,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (!consumed) return false;
 
         const heal = getDiffCfg().almondHeal;
+        const wasCritSanity = survivalMode && player.sanity < 20;
         player.sanity = Math.min(100, player.sanity + heal);
         player.sanityGrace = 4.0;
         player.lowSanityWarned = false;
@@ -10345,6 +10394,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
         playAlmondDrinkSound();
         unlockAchievement('almond_first');
+        if (wasCritSanity) unlockAchievement('sanity_clutch');
         if (player.almondsDrunkThisRun >= 3) unlockAchievement('almond_3');
         // If hand became empty after drinking from hand, auto-equip next vape so [Q] stays ready!
         if (!player.handVape) {
@@ -10395,6 +10445,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         player.handVape = pullNextVapeFromBag();
         equipHeldVapeVisual(vape);
         player.vapeHitAnim = 0.88;
+        player.vapesHitThisRun = (player.vapesHitThisRun || 0) + 1;
+        if (!player.flavorsHitThisRun) player.flavorsHitThisRun = new Set();
+        if (vape.flavorId) player.flavorsHitThisRun.add(vape.flavorId);
+        if (player.vapesHitThisRun >= 5) unlockAchievement('cloud_chaser');
+        if (player.flavorsHitThisRun.size >= 5) unlockAchievement('flavor_sampler');
         const isLegend = vape.kind === 'lemonegg';
         if (isLegend) unlockAchievement('lemonegg_puff');
         playVapeHitSound(isLegend);
@@ -10405,6 +10460,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           mpSendToHost({ type: 'vape_fx', id: mpState.myId, kind: vape.kind, x: player.x, z: player.z });
         }
         updateVapeHUD();
+        if ((player.handVape ? 1 : 0) + player.inventory.length >= 8) {
+          unlockAchievement('hoarder');
+        }
         if (inventoryOpen) renderInventoryUI();
       }
 
@@ -13104,6 +13162,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
         if (target.kind === 'revive') {
           playPickupSound(true);
+          unlockAchievement('field_medic');
           showToast(`💚 REVIVING ${target.ref.name}!`, 2200, true);
           mpSendToHost({
             type: 'revive_req',
@@ -13140,6 +13199,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
           if (it.type === 'tape') {
             player.tapes++;
+            unlockAchievement('first_tape');
             playPickupSound(true);
             updateObjectiveHUD();
             // Tape chime attracts Teressa Larzelere to investigate where you picked it up!
@@ -13149,6 +13209,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
               setTimeout(() => playEntityShriek(0.13), 550);
             }
             if (player.tapes >= TOTAL_TAPES) {
+              unlockAchievement('unlock_exit');
               exitDoor.unlocked = true;
               exitDoor.doorMat.color.setHex(0x1b5e32);
               exitDoor.doorMat.emissive.setHex(0x0b3b1b);
@@ -13161,6 +13222,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             }
           } else if (it.type === 'battery') {
             player.battery = Math.min(100, player.battery + 50);
+            unlockAchievement('battery_up');
             playPickupSound(false);
             showToast('🔋 +50% Battery', 1800);
           }
@@ -13475,12 +13537,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         heldVapeGroup.visible = false;
         vapeBoostOverlay.style.opacity = '0';
         if (catcher === 'tung') {
+          unlockAchievement('caught_tung');
           scareRig.visible = false;
           tungScareRig.visible = true;
           tungScareRig.position.set(0, -0.82, -0.96);
           playTungSahurChant(0, true);
           playEntityShriek(0.28);
         } else {
+          unlockAchievement('caught_teressa');
           tungScareRig.visible = false;
           scareRig.visible = true;
           scareRig.position.set(0, -0.05, -0.92);
@@ -13532,6 +13596,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if (survivalMode && !(mpState.active && mpState.isPlayingAsTeressa)) {
             const dId = getDiffCfg().id;
             unlockAchievement('win_' + dId);
+            if (mpState.active) {
+              unlockAchievement('coop_escape');
+            }
+            if (elapsedRunSec > 0.5 && elapsedRunSec <= 120) {
+              unlockAchievement('speed_demon');
+            }
+            if ((player.vapesHitThisRun || 0) === 0) {
+              unlockAchievement('sober_escape');
+            }
+            if ((player.flashlightOnSec || 0) <= 6.0) {
+              unlockAchievement('dark_escape');
+            }
             if ((dId === 'hard' || dId === 'nightmare') && (player.chasesTriggered || 0) === 0) {
               unlockAchievement('hard_ghost');
             }
@@ -14528,6 +14604,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             const cDist = Math.hypot(cdx, cdz);
             const cDiff = Math.abs(wrapAngle(Math.atan2(cdx, cdz) - entity.yaw));
             if (cDist < 1.42 && cDiff < 1.02 && hasLineOfSight(entity.x, entity.z, p.x, p.z)) {
+              unlockAchievement('play_as_teressa');
               mpHostTriggerCatch(p.id, p.name);
             }
           }
@@ -14812,6 +14889,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
         // Flashlight battery drain (scaled by Difficulty Mode!)
         if (player.flashlightOn) {
+          if (survivalMode && player.battery > 0) {
+            player.flashlightOnSec = (player.flashlightOnSec || 0) + dt;
+          }
           player.battery = Math.max(0, player.battery - diffCfg.batteryDrain * dt);
           if (player.battery <= 0) {
             player.flashlightOn = false;
