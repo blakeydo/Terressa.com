@@ -1062,6 +1062,7 @@
     }
     .inv-item.r-common { border-color: rgba(92, 225, 230, 0.45); }
     .inv-item.r-uncommon { border-color: #9b5de5; box-shadow: 0 0 12px rgba(155, 93, 229, 0.25); }
+    .inv-item.r-rare { border-color: #ff4d2e; box-shadow: 0 0 15px rgba(255, 77, 46, 0.38); background: linear-gradient(155deg, rgba(48, 16, 14, 0.95), rgba(44, 26, 12, 0.94)); }
     .inv-item.r-epic { border-color: #ff4da6; box-shadow: 0 0 15px rgba(255, 77, 166, 0.35); background: linear-gradient(155deg, rgba(36, 20, 42, 0.94), rgba(44, 24, 16, 0.94)); }
     .inv-item.r-legendary { border: 2px solid #ffe44d; box-shadow: 0 0 20px rgba(58, 107, 255, 0.55); background: linear-gradient(145deg, rgba(22, 36, 88, 0.95), rgba(62, 50, 14, 0.95)); }
     .inv-item.r-almond { border: 1.5px solid #f6d58e; box-shadow: 0 0 14px rgba(246, 213, 142, 0.3); background: linear-gradient(150deg, rgba(46, 36, 18, 0.95), rgba(22, 32, 42, 0.95)); }
@@ -1836,7 +1837,7 @@
           <span>LIGHT</span>
           <div class="meter-track"><div class="meter-fill" id="batteryFill"></div></div>
         </div>
-        <div class="meter-line">
+        <div class="meter-line" id="sanityMeterRow">
           <span>SANITY</span>
           <div class="meter-track"><div class="meter-fill" id="sanityFill"></div></div>
         </div>
@@ -1891,7 +1892,7 @@
           <div class="mp-pane">
             <div>
               <h3>📡 HOST A ROOM</h3>
-              <p>Create a 5-letter Room Code and invite up to 5 friends into the same labyrinth.</p>
+              <p>Create a 5-letter Room Code and invite up to 3 friends (4 players max per lobby) into the same labyrinth.</p>
             </div>
             <select id="mpModeSelect" class="mp-select" style="width:100%;font-size:12px;">
               <option value="coop">Co-op: Squad vs AI Teressa</option>
@@ -1942,7 +1943,14 @@
         </div>
         <div id="mpGuestModeLabel" class="hidden" style="font-size:12px;color:#7ef4ff;margin-bottom:8px;"></div>
 
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#9fb3c8;margin:4px 2px 6px;">
+          <span style="letter-spacing:1px;font-weight:bold;">LOBBY PLAYERS (MAX 4)</span>
+          <strong id="mpLobbyCountBadge" style="color:#5ce1e6;letter-spacing:0.8px;">1 / 4 PLAYERS</strong>
+        </div>
         <div class="mp-roster" id="mpPlayerList"></div>
+        <div id="mpVersusSoloWarn" class="hidden" style="margin-top:8px;padding:7px 10px;border-radius:5px;background:rgba(255,77,77,0.14);border:1px solid rgba(255,94,94,0.45);color:#ffd166;font-size:11.5px;text-align:center;">
+          ⚠️ You need at least <strong>2 / 4 players</strong> in the lobby to play as Teressa! Invite a friend first or switch Mode to <strong>Co-op</strong>.
+        </div>
 
         <div class="btn-row">
           <button class="btn mp-btn" id="btnStartMpMatch">Start Match</button>
@@ -2164,16 +2172,23 @@
       </div>
 
       <div class="lb-filter-bar">
-        <div class="lb-pills" id="lbFilterPills">
-          <button type="button" class="lb-pill active" data-lbdiff="all">🏆 ALL MODES</button>
-          <button type="button" class="lb-pill" data-lbdiff="nightmare">💀 NIGHTMARE</button>
-          <button type="button" class="lb-pill" data-lbdiff="hard">🟠 HARD</button>
-          <button type="button" class="lb-pill" data-lbdiff="normal">🟡 NORMAL</button>
-          <button type="button" class="lb-pill" data-lbdiff="easy">🟢 EASY</button>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div class="lb-pills" id="lbFilterPills">
+            <button type="button" class="lb-pill active" data-lbdiff="all">🏆 ALL DIFFICULTIES</button>
+            <button type="button" class="lb-pill" data-lbdiff="nightmare">💀 NIGHTMARE</button>
+            <button type="button" class="lb-pill" data-lbdiff="hard">🟠 HARD</button>
+            <button type="button" class="lb-pill" data-lbdiff="normal">🟡 NORMAL</button>
+            <button type="button" class="lb-pill" data-lbdiff="easy">🟢 EASY</button>
+          </div>
+          <div class="lb-pills" id="lbModeFilterPills">
+            <button type="button" class="lb-pill active" data-lbmode="all">🌐 ALL RUNS</button>
+            <button type="button" class="lb-pill" data-lbmode="SOLO">👤 SOLO RUNS</button>
+            <button type="button" class="lb-pill" data-lbmode="CO-OP">👥 CO-OP SQUADS</button>
+          </div>
         </div>
         <label style="font-size:11px;color:#c8d6e5;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
           <input type="checkbox" id="lbBestOnlyToggle" checked style="accent-color:#5ce1e6;" />
-          Best per player
+          Best per player / squad
         </label>
       </div>
 
@@ -2182,7 +2197,7 @@
           <thead>
             <tr>
               <th>RANK</th>
-              <th>VERIFIED PLAYER</th>
+              <th>PLAYER / CO-OP SQUAD</th>
               <th>MODE</th>
               <th>RUN TIME</th>
               <th>DATE</th>
@@ -2572,6 +2587,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const btnLogoutAccount = document.getElementById('btnLogoutAccount');
       const lbStatusMsg = document.getElementById('lbStatusMsg');
       const lbFilterPills = Array.from(document.querySelectorAll('#lbFilterPills .lb-pill'));
+      const lbModeFilterPills = Array.from(document.querySelectorAll('#lbModeFilterPills .lb-pill'));
+      const mpLobbyCountBadge = document.getElementById('mpLobbyCountBadge');
+      const mpVersusSoloWarn = document.getElementById('mpVersusSoloWarn');
       const lbBestOnlyToggle = document.getElementById('lbBestOnlyToggle');
       const lbTableBody = document.getElementById('lbTableBody');
       const btnCloseLb = document.getElementById('btnCloseLb');
@@ -2650,6 +2668,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const vapeSlotInfo = document.getElementById('vapeSlotInfo');
       const batteryMeterRow = document.getElementById('batteryMeterRow');
       const batteryFill = document.getElementById('batteryFill');
+      const sanityMeterRow = document.getElementById('sanityMeterRow');
       const sanityFill = document.getElementById('sanityFill');
       const downedHudBanner = document.getElementById('downedHudBanner');
       const downedHudSub = document.getElementById('downedHudSub');
@@ -2840,9 +2859,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       let lbOpen = false;
       let friendsOpen = false;
       let unlockedAchievements = {};
+      function getScopedAchKey(uid) {
+        return uid ? ('teressa_achievements_uid_' + uid) : 'teressa_achievements_guest_v2';
+      }
+      function getScopedBestTimesKey(uid) {
+        return uid ? ('tl_chaser_besttimes_uid_' + uid) : 'tl_chaser_besttimes_guest_v2';
+      }
+      function getScopedRecentSquadKey(uid) {
+        return uid ? ('tl_chaser_recent_squad_uid_' + uid) : '';
+      }
       try {
-        const savedAch = JSON.parse(localStorage.getItem('teressa_achievements_v1') || '{}');
-        if (savedAch && typeof savedAch === 'object') unlockedAchievements = savedAch;
+        const savedGuestAch = JSON.parse(localStorage.getItem('teressa_achievements_guest_v2') || '{}');
+        if (savedGuestAch && typeof savedGuestAch === 'object') unlockedAchievements = savedGuestAch;
       } catch (e) {}
 
       try {
@@ -2863,12 +2891,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       );
 
       function saveUserSettings() {
-        try { localStorage.setItem('tl_chaser_settings_v1', JSON.stringify(userSettings)); } catch (e) {}
+        try {
+          localStorage.setItem('tl_chaser_settings_v1', JSON.stringify(userSettings));
+          const bUid = (typeof activeRegisteredUser !== 'undefined' && activeRegisteredUser && activeRegisteredUser.uid) ? activeRegisteredUser.uid : '';
+          localStorage.setItem(getScopedBestTimesKey(bUid), JSON.stringify(userSettings.bestTimes || {}));
+        } catch (e) {}
       }
 
       let achPopupTimer = null;
       function saveAchievements() {
-        try { localStorage.setItem('teressa_achievements_v1', JSON.stringify(unlockedAchievements)); } catch (e) {}
+        try {
+          const aUid = (typeof activeRegisteredUser !== 'undefined' && activeRegisteredUser && activeRegisteredUser.uid) ? activeRegisteredUser.uid : '';
+          localStorage.setItem(getScopedAchKey(aUid), JSON.stringify(unlockedAchievements));
+        } catch (e) {}
       }
       function updateAchButtonsText() {
         const count = ACHIEVEMENT_DEFS.filter(a => unlockedAchievements[a.id]).length;
@@ -5942,6 +5977,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           boostDesc: '🥛♾️ ALMOND INF-SPRINT: 18s INFINITE SPRINT + +65% Sanity & 8s Sanity Shield!'
         },
         {
+          id: 'peppis_hotsauce',
+          name: 'PEPPIS & HOT SAUCE GEEK BAR',
+          rarity: 'RARE',
+          rarityClass: 'r-rare',
+          rarityColor: '#ff4d2e',
+          weight: 9,
+          body: 0xd91e18,
+          accent: 0xff9f1c,
+          boostDesc: '🌶️🔥 PEPPIS & HOT SAUCE: MAX Stamina, +35% Sanity & 9s BLAZING SPICY SPRINT (10.2 m/s)!'
+        },
+        {
           id: 'dragon_melon',
           name: 'DRAGON MELON GEEK BAR',
           rarity: 'EPIC',
@@ -6456,6 +6502,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         buffs: {
           lemonegg: 0,
           almondSprint: 0,
+          peppis: 0,
           dragon: 0,
           ghost: 0,
           radar: 0,
@@ -7970,13 +8017,26 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
       }
 
+      const MP_MAX_LOBBY_PLAYERS = 4;
+
+      function syncTeressaHudVisibility() {
+        const asTeressa = !!(mpState.active && mpState.isPlayingAsTeressa);
+        if (sanityMeterRow) sanityMeterRow.style.display = asTeressa ? 'none' : '';
+        if (almondHudLine) almondHudLine.style.display = asTeressa ? 'none' : '';
+        if (asTeressa) {
+          player.sanity = 100;
+          hideLowSanityWarning();
+        }
+      }
+
       function renderSquadHUD() {
         if (!mpState.active || !gameStarted) {
           squadHud.classList.add('hidden');
           return;
         }
         squadHud.classList.remove('hidden');
-        squadRoomLabel.textContent = `ROOM: ${mpState.roomCode}`;
+        const rosterCount = Math.max(1, Math.min(MP_MAX_LOBBY_PLAYERS, (mpState.roster && mpState.roster.length) || 1));
+        squadRoomLabel.textContent = `ROOM: ${mpState.roomCode} · ${rosterCount}/${MP_MAX_LOBBY_PLAYERS}`;
         const rows = [];
         for (const m of mpState.roster) {
           const isMe = m.id === mpState.myId;
@@ -8034,6 +8094,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
       function renderLobbyUI() {
         mpRoomCodeDisplay.textContent = mpState.roomCode || '-----';
+        const totalInLobby = Math.max(1, Math.min(MP_MAX_LOBBY_PLAYERS, (mpState.roster && mpState.roster.length) || 1));
+        if (mpLobbyCountBadge) {
+          const isFull = totalInLobby >= MP_MAX_LOBBY_PLAYERS;
+          mpLobbyCountBadge.textContent = isFull
+            ? `${totalInLobby} / ${MP_MAX_LOBBY_PLAYERS} PLAYERS (FULL)`
+            : `${totalInLobby} / ${MP_MAX_LOBBY_PLAYERS} PLAYERS`;
+          mpLobbyCountBadge.style.color = isFull ? '#ffe44d' : '#5ce1e6';
+        }
         if (mpState.isHost) {
           mpHostModeWrap.classList.remove('hidden');
           mpGuestModeLabel.classList.add('hidden');
@@ -8041,13 +8109,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           mpWaitMsg.classList.add('hidden');
           mpLobbyModeSelect.value = mpState.gameMode;
           if (mpDiffSelect) mpDiffSelect.value = mpState.difficulty || 'normal';
+          const blockSoloTeressa = (mpState.gameMode === 'versus' && totalInLobby < 2);
+          btnStartMpMatch.disabled = blockSoloTeressa;
+          btnStartMpMatch.style.opacity = blockSoloTeressa ? '0.48' : '';
+          btnStartMpMatch.style.cursor = blockSoloTeressa ? 'not-allowed' : '';
+          btnStartMpMatch.textContent = blockSoloTeressa ? 'Need 2+ Players for Teressa Mode' : 'Start Match';
+          if (mpVersusSoloWarn) mpVersusSoloWarn.classList.toggle('hidden', !blockSoloTeressa);
         } else {
+          if (mpVersusSoloWarn) mpVersusSoloWarn.classList.add('hidden');
           mpHostModeWrap.classList.add('hidden');
           mpGuestModeLabel.classList.remove('hidden');
           const dBadge = (DIFFICULTY_MODES[mpState.difficulty] || DIFFICULTY_MODES.normal).badge;
           mpGuestModeLabel.textContent = (mpState.gameMode === 'versus'
             ? 'MODE: VERSUS — HOST PLAYS AS TERESSA!'
-            : 'MODE: CO-OP — SQUAD VS AI TERESSA') + ` · ${dBadge}`;
+            : 'MODE: CO-OP — SQUAD VS AI TERESSA') + ` · ${dBadge} · (${totalInLobby}/${MP_MAX_LOBBY_PLAYERS})`;
           btnStartMpMatch.classList.add('hidden');
           mpWaitMsg.classList.remove('hidden');
         }
@@ -8196,6 +8271,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           existing.name = cleanName || existing.name;
           existing.lastSeen = performance.now();
         } else {
+          if (1 + mpState.peers.size >= MP_MAX_LOBBY_PLAYERS) {
+            const fullPkt = {
+              type: 'join_rejected',
+              reason: `Lobby "${mpState.roomCode}" is full (${MP_MAX_LOBBY_PLAYERS}/${MP_MAX_LOBBY_PLAYERS} players max)!`
+            };
+            mpSendFromHostToPeer(pid, fullPkt);
+            if (connOrNull && connOrNull.open) {
+              try { connOrNull.send({ __v: 4, __r: mpState.roomCode, __f: mpState.myId, __t: pid, __s: ++mpState.txSeq, p: fullPkt }); } catch (e) {}
+            }
+            return;
+          }
           const nextSlot = mpState.peers.size + 1;
           mpState.peers.set(pid, {
             conn: connOrNull || null,
@@ -8661,6 +8747,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         mpChatWrap.classList.add('hidden');
         mpEndButtons.classList.add('hidden');
         heldAppleVapeGroup.visible = false;
+        syncTeressaHudVisibility();
       }
 
       function setupBroadcastChannelFallback(code) {
@@ -8964,6 +9051,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         mpModal.classList.add('hidden');
         modal.classList.add('hidden');
         mpEndButtons.classList.add('hidden');
+        syncTeressaHudVisibility();
         renderSquadHUD();
         lockPointer();
 
@@ -9086,6 +9174,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           const escapedCount = survs.filter(s => s.escaped).length;
           const won = escapedCount > 0;
           const deathKind = won ? 'catch' : (mpState.lastCatcher || 'catch');
+          const sharedTimeSec = Math.round(Math.max(1.0, elapsedRunSec || 1.0) * 100) / 100;
+          const squadNames = survs.map(s => String(s.name || 'PLAYER').slice(0, 14)).slice(0, MP_MAX_LOBBY_PLAYERS);
+          const matchKey = `${mpState.roomCode}_${mpState.matchId || 1}`;
+          const coOpMeta = {
+            sharedTimeSec,
+            squadNames,
+            squadSize: survs.length,
+            roomSize: Math.min(MP_MAX_LOBBY_PLAYERS, (mpState.roster && mpState.roster.length) || survs.length),
+            matchKey
+          };
           const summary = won
             ? `${escapedCount} of ${survs.length} friend(s) escaped Teressa Larzelere!`
             : (deathKind === 'tung'
@@ -9093,8 +9191,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
               : (deathKind === 'smoke'
                 ? `Your squad succumbed to 0% Sanity inside the Geek Bar Smoke Room!`
                 : `Teressa Larzelere caught the entire squad!`));
-          mpBroadcastFromHost({ type: 'match_over', matchId: mpState.matchId, escaped: won, summary, deathKind });
-          finishRun(won, summary, deathKind);
+          mpBroadcastFromHost({ type: 'match_over', matchId: mpState.matchId, escaped: won, summary, deathKind, coOpMeta });
+          finishRun(won, summary, deathKind, coOpMeta);
         }
       }
 
@@ -9255,10 +9353,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           mpState.roster = msg.roster || [];
           mpEntryView.classList.add('hidden');
           mpRoomView.classList.remove('hidden');
-          setMpStatus('✅ Connected to ' + (mpState.roster[0]?.name || 'Host') + '\'s Lobby!');
+          setMpStatus(`✅ Connected to ${mpState.roster[0]?.name || 'Host'}'s Lobby (${Math.min(MP_MAX_LOBBY_PLAYERS, mpState.roster.length)}/${MP_MAX_LOBBY_PLAYERS} players)!`);
           renderLobbyUI();
           renderSquadHUD();
           broadcastLeaderboardToPeers();
+        } else if (msg.type === 'join_rejected') {
+          clearGuestJoinTimers();
+          teardownMultiplayer();
+          mpRoomView.classList.add('hidden');
+          mpEntryView.classList.remove('hidden');
+          setMpStatus('❌ ' + (msg.reason || `Lobby is full (${MP_MAX_LOBBY_PLAYERS}/${MP_MAX_LOBBY_PLAYERS} players max)!`), true);
         } else if (msg.type === 'start_match') {
           mpState.joinedLobby = true;
           clearGuestJoinTimers();
@@ -9383,7 +9487,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           }
         } else if (msg.type === 'match_over') {
           if (typeof msg.matchId === 'number' && msg.matchId !== mpState.matchId) return;
-          finishRun(!!msg.escaped, msg.summary, msg.deathKind || 'catch');
+          finishRun(!!msg.escaped, msg.summary, msg.deathKind || 'catch', msg.coOpMeta || null);
         } else if (msg.type === 'leaderboard_sync') {
           if (Array.isArray(msg.runs)) {
             mergeRemoteLeaderboardRuns(msg.runs);
@@ -10321,6 +10425,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             msg = '🥛♾️ Almond Vape · 18s Inf-Sprint + Sanity!';
             break;
           }
+          case 'peppis_hotsauce':
+            player.stamina = 100; player.exhausted = false;
+            player.sanity = Math.min(100, player.sanity + 35);
+            player.buffs.peppis = 9.0;
+            player.buffs.icelung = Math.max(player.buffs.icelung, 9.0);
+            msg = '🌶️🔥 PEPPIS & HOT SAUCE · 9s BLAZING SPRINT!';
+            break;
           case 'dragon_melon':
             player.stamina = 100; player.exhausted = false; player.sanity = 100;
             player.buffs.dragon = 8;
@@ -10882,8 +10993,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       let lastLookupResults = [];             // cached lookup results so buttons update live!
 
       let activeRegisteredUser = null; // { uid, username, usernameLower, icon }
-      let leaderboardRuns = [];        // [{ id, uid, username, usernameLower, icon, diff, timeSec, mode, tapes, ts }]
+      let leaderboardRuns = [];        // [{ id, uid, username, usernameLower, icon, diff, timeSec, mode, tapes, squadNames, squadSize, matchKey, ts }]
       let lbActiveFilter = 'all';
+      let lbActiveModeFilter = 'all';  // 'all' | 'SOLO' | 'CO-OP'
       let lbAuthMode = 'signin';       // 'signin' | 'signup' | 'forgot'
       let authBusy = false;
       let authSignupInProgress = false;
@@ -11302,13 +11414,50 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
       }
 
-      // ---------- Bidirectional Cloud + Computer Sync (Achievements & Best Times) ----------
-      function mergeCloudProgressIntoLocal(cloudData) {
+      // ---------- Strictly UID-Scoped Account Progress + Bidirectional Cloud Sync ----------
+      function loadScopedAccountLocalState(uid) {
+        const cleanUid = String(uid || '').trim();
+        let nextAch = {};
+        let nextBest = {};
+        let nextRecent = [];
+        try {
+          const rawA = localStorage.getItem(getScopedAchKey(cleanUid));
+          if (rawA) {
+            const parsedA = JSON.parse(rawA);
+            if (parsedA && typeof parsedA === 'object') nextAch = parsedA;
+          }
+        } catch (e) {}
+        try {
+          const rawB = localStorage.getItem(getScopedBestTimesKey(cleanUid));
+          if (rawB) {
+            const parsedB = JSON.parse(rawB);
+            if (parsedB && typeof parsedB === 'object') nextBest = parsedB;
+          }
+        } catch (e) {}
+        if (cleanUid) {
+          try {
+            const rawR = localStorage.getItem(getScopedRecentSquadKey(cleanUid));
+            if (rawR) {
+              const parsedR = JSON.parse(rawR);
+              if (Array.isArray(parsedR)) nextRecent = parsedR.filter(x => x && typeof x.name === 'string').slice(0, 10);
+            }
+          } catch (e) {}
+        }
+        unlockedAchievements = nextAch;
+        userSettings.bestTimes = nextBest;
+        recentSquadmates = nextRecent;
+        updateAchButtonsText();
+        if (achOpen) renderAchievementsUI();
+        syncDifficultyUI();
+      }
+
+      function mergeCloudProgressIntoLocal(cloudData, targetUid = '') {
         if (!cloudData || typeof cloudData !== 'object') return false;
+        const uid = targetUid || (activeRegisteredUser && activeRegisteredUser.uid) || '';
         let localChanged = false;
         let cloudNeedsPush = false;
 
-        // 1. Merge Achievements (union of unlocked achievements, keeping earliest unlock timestamp)
+        // 1. Merge Achievements ONLY between this account's cloud doc and this exact UID's local offline cache
         const cloudAch = (cloudData.achievements && typeof cloudData.achievements === 'object') ? cloudData.achievements : {};
         for (const def of ACHIEVEMENT_DEFS) {
           const lVal = Number(unlockedAchievements[def.id]) || 0;
@@ -11321,12 +11470,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           }
         }
         if (localChanged) {
-          try { localStorage.setItem('teressa_achievements_v1', JSON.stringify(unlockedAchievements)); } catch (e) {}
+          try { localStorage.setItem(getScopedAchKey(uid), JSON.stringify(unlockedAchievements)); } catch (e) {}
           updateAchButtonsText();
           if (achOpen) renderAchievementsUI();
         }
 
-        // 2. Merge Personal Best Times (keep fastest valid run > 0.5s per difficulty)
+        // 2. Merge Personal Best Times ONLY for this exact UID
         if (!userSettings.bestTimes || typeof userSettings.bestTimes !== 'object') userSettings.bestTimes = {};
         const cloudBest = (cloudData.bestTimes && typeof cloudData.bestTimes === 'object') ? cloudData.bestTimes : {};
         let bestChanged = false;
@@ -11513,8 +11662,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           icon: sanitizeIconChoice(profile.icon)
         };
 
+        // Load ONLY this account UID's local cache (never carry over achievements or recent squadmates from another account!)
+        loadScopedAccountLocalState(fbUser.uid);
+
         if (cloudDocData) {
-          mergeCloudProgressIntoLocal(cloudDocData);
+          mergeCloudProgressIntoLocal(cloudDocData, fbUser.uid);
         }
 
         saveCachedLeaderboardAndUser();
@@ -11534,7 +11686,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (pendingUnregisteredWin) {
           const pw = pendingUnregisteredWin;
           pendingUnregisteredWin = null;
-          recordLeaderboardRun(pw.diff, pw.timeSec, pw.mode, pw.tapes);
+          recordLeaderboardRun(pw.diff, pw.timeSec, pw.mode, pw.tapes, pw.coOpMeta || null);
         }
 
         renderLeaderboardTable();
@@ -11596,18 +11748,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             createdAuthUser = cred && cred.user ? cred.user : null;
             if (!createdAuthUser) throw new Error('Account creation did not return a user.');
 
-            // Step 3: Atomic batch claiming BOTH usernames/{unameLower} and users/{uid} (no email in users/{uid}!)
+            // Step 3: Brand-new accounts start with a clean slate (0 achievements & empty bestTimes — never inherit another account's computer unlocks!)
             const cleanAch = {};
-            for (const def of ACHIEVEMENT_DEFS) {
-              if (unlockedAchievements[def.id]) cleanAch[def.id] = Number(unlockedAchievements[def.id]) || Date.now();
-            }
             const cleanBest = {};
-            if (userSettings.bestTimes && typeof userSettings.bestTimes === 'object') {
-              for (const diffKey of Object.keys(DIFFICULTY_MODES)) {
-                const t = Number(userSettings.bestTimes[diffKey]);
-                if (Number.isFinite(t) && t > 0.5) cleanBest[diffKey] = Math.round(t * 100) / 100;
-              }
-            }
+            try {
+              localStorage.removeItem(getScopedAchKey(createdAuthUser.uid));
+              localStorage.removeItem(getScopedBestTimesKey(createdAuthUser.uid));
+              localStorage.removeItem(getScopedRecentSquadKey(createdAuthUser.uid));
+            } catch (e) {}
 
             const batch = fbDb.batch();
             const unameRef = fbDb.collection('usernames').doc(unameLower);
@@ -11782,6 +11930,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         } catch (e) {}
         stopSocialSubscriptions();
         activeRegisteredUser = null;
+        loadScopedAccountLocalState('');
         saveCachedLeaderboardAndUser();
         if (fbConfigured && fbAuth) {
           try { await fbAuth.signOut(); } catch (e) {}
@@ -11813,6 +11962,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
                   if (!d || typeof d !== 'object') continue;
                   const t = Number(d.timeSec);
                   if (!DIFFICULTY_MODES[d.diff] || !d.username || !Number.isFinite(t) || t < 1.0 || t > 14400) continue;
+                  const rawSquad = Array.isArray(d.squadNames)
+                    ? d.squadNames.map(s => String(s || '').trim().slice(0, 14)).filter(Boolean).slice(0, MP_MAX_LOBBY_PLAYERS)
+                    : [];
+                  const sqSize = Math.max(1, Math.min(MP_MAX_LOBBY_PLAYERS, Number(d.squadSize) || rawSquad.length || 1));
+                  const runMode = (d.mode === 'CO-OP' || sqSize >= 2) ? 'CO-OP' : 'SOLO';
                   nextRuns.push({
                     id: doc.id,
                     uid: String(d.uid || ''),
@@ -11821,7 +11975,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
                     icon: sanitizeIconChoice(d.icon),
                     diff: d.diff,
                     timeSec: Math.round(t * 100) / 100,
-                    mode: d.mode === 'CO-OP' ? 'CO-OP' : 'SOLO',
+                    mode: runMode,
+                    squadNames: rawSquad,
+                    squadSize: runMode === 'CO-OP' ? Math.max(2, sqSize) : 1,
+                    matchKey: String(d.matchKey || '').slice(0, 40),
                     tapes: Number(d.tapes) || DIFFICULTY_MODES[d.diff].tapesRequired,
                     ts: tsToMillis(d.ts, d.clientTs || Date.now())
                   });
@@ -11837,14 +11994,30 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         } catch (e) {}
       }
 
-      function recordLeaderboardRun(diffId, timeSec, modeLabel = 'SOLO', tapesCount = 5) {
+      function recordLeaderboardRun(diffId, timeSec, modeLabel = 'SOLO', tapesCount = 5, coOpMeta = null) {
         const cleanSec = Math.round(Math.max(1.0, Number(timeSec) || 0) * 100) / 100;
         if (!DIFFICULTY_MODES[diffId] || !Number.isFinite(cleanSec)) return null;
+        const rawSquad = (coOpMeta && Array.isArray(coOpMeta.squadNames))
+          ? coOpMeta.squadNames.map(s => String(s || '').trim().slice(0, 14)).filter(Boolean).slice(0, MP_MAX_LOBBY_PLAYERS)
+          : [];
+        const sqSize = Math.max(1, Math.min(MP_MAX_LOBBY_PLAYERS, Number(coOpMeta && coOpMeta.squadSize) || rawSquad.length || 1));
+        const cleanMode = (modeLabel === 'CO-OP' && sqSize >= 2) ? 'CO-OP' : 'SOLO';
+        const cleanMatchKey = cleanMode === 'CO-OP' ? String((coOpMeta && coOpMeta.matchKey) || '').slice(0, 40) : '';
+
         if (!activeRegisteredUser || !activeRegisteredUser.username) {
-          pendingUnregisteredWin = { diff: diffId, timeSec: cleanSec, mode: modeLabel, tapes: tapesCount };
+          pendingUnregisteredWin = { diff: diffId, timeSec: cleanSec, mode: cleanMode, tapes: tapesCount, coOpMeta };
           return null;
         }
-        const cleanMode = modeLabel === 'CO-OP' ? 'CO-OP' : 'SOLO';
+
+        // Ensure the verified user's own name appears in squadNames on Co-Op runs
+        const finalSquad = cleanMode === 'CO-OP' ? rawSquad.slice() : [activeRegisteredUser.username];
+        if (cleanMode === 'CO-OP') {
+          const myLow = (activeRegisteredUser.usernameLower || activeRegisteredUser.username.toLowerCase());
+          const existingIdx = finalSquad.findIndex(n => n.toLowerCase() === myLow);
+          if (existingIdx >= 0) finalSquad[existingIdx] = activeRegisteredUser.username;
+          else if (finalSquad.length < MP_MAX_LOBBY_PLAYERS) finalSquad.unshift(activeRegisteredUser.username);
+        }
+
         const cleanTapes = Number(tapesCount) || DIFFICULTY_MODES[diffId].tapesRequired;
         const nowMs = Date.now();
         let runRef = null;
@@ -11864,6 +12037,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           diff: diffId,
           timeSec: cleanSec,
           mode: cleanMode,
+          squadNames: finalSquad,
+          squadSize: cleanMode === 'CO-OP' ? Math.max(2, finalSquad.length, sqSize) : 1,
+          matchKey: cleanMatchKey,
           tapes: cleanTapes,
           ts: nowMs
         };
@@ -11884,6 +12060,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             diff: diffId,
             timeSec: cleanSec,
             mode: cleanMode,
+            squadNames: entry.squadNames,
+            squadSize: entry.squadSize,
+            matchKey: entry.matchKey,
             tapes: cleanTapes,
             ts: firebase.firestore.FieldValue.serverTimestamp(),
             clientTs: nowMs
@@ -11891,9 +12070,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
 
         const myLower = activeRegisteredUser.usernameLower || activeRegisteredUser.username.toLowerCase();
-        const modeRanking = getFilteredLeaderboardRuns(diffId, true);
+        const modeRanking = getFilteredLeaderboardRuns(diffId, true, cleanMode);
         const rankIdx = modeRanking.findIndex(r =>
+          (activeRegisteredUser.uid && Array.isArray(r.memberUids) && r.memberUids.includes(activeRegisteredUser.uid)) ||
           (activeRegisteredUser.uid && r.uid && r.uid === activeRegisteredUser.uid) ||
+          (Array.isArray(r.squadNames) && r.squadNames.some(n => String(n || '').toLowerCase() === myLower)) ||
           String(r.usernameLower || r.username || '').toLowerCase() === myLower
         );
         return { entry, rank: rankIdx >= 0 ? rankIdx + 1 : 1 };
@@ -11905,10 +12086,64 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       function syncGlobalLeaderboardOverPort443() {}
 
       const DIFF_RANK_WEIGHT = { nightmare: 0, hard: 1, normal: 2, easy: 3 };
-      function getFilteredLeaderboardRuns(filterDiff = lbActiveFilter, bestPerPlayer = true) {
-        let list = leaderboardRuns.slice();
+      function getFilteredLeaderboardRuns(filterDiff = lbActiveFilter, bestPerPlayer = true, filterTeamMode = lbActiveModeFilter) {
+        // Group duplicate submissions from squadmates who escaped the exact same Co-Op match (`matchKey`) into ONE combined Co-Op Squad entry!
+        const coOpGroups = new Map();
+        const combined = [];
+        for (const raw of leaderboardRuns) {
+          if (!raw) continue;
+          const rMode = (raw.mode === 'CO-OP' || (Number(raw.squadSize) >= 2)) ? 'CO-OP' : 'SOLO';
+          if (rMode === 'CO-OP' && raw.matchKey) {
+            const gKey = `${raw.diff}::${raw.matchKey}`;
+            let g = coOpGroups.get(gKey);
+            if (!g) {
+              const initSquad = Array.isArray(raw.squadNames) && raw.squadNames.length > 0
+                ? raw.squadNames.slice(0, MP_MAX_LOBBY_PLAYERS)
+                : [raw.username];
+              g = Object.assign({}, raw, {
+                mode: 'CO-OP',
+                squadNames: initSquad.slice(),
+                memberIcons: { [String(raw.username || '').toLowerCase()]: raw.icon || '⚡' },
+                memberUids: raw.uid ? [raw.uid] : []
+              });
+              coOpGroups.set(gKey, g);
+              combined.push(g);
+            } else {
+              if (raw.timeSec < g.timeSec) g.timeSec = raw.timeSec;
+              if (raw.uid && !g.memberUids.includes(raw.uid)) g.memberUids.push(raw.uid);
+              if (raw.username) {
+                g.memberIcons[raw.username.toLowerCase()] = raw.icon || '⚡';
+                if (!g.squadNames.some(n => n.toLowerCase() === raw.username.toLowerCase()) && g.squadNames.length < MP_MAX_LOBBY_PLAYERS) {
+                  g.squadNames.push(raw.username);
+                }
+              }
+              if (Array.isArray(raw.squadNames)) {
+                for (const sn of raw.squadNames) {
+                  if (sn && !g.squadNames.some(n => n.toLowerCase() === sn.toLowerCase()) && g.squadNames.length < MP_MAX_LOBBY_PLAYERS) {
+                    g.squadNames.push(sn);
+                  }
+                }
+              }
+              g.squadSize = Math.max(g.squadSize || 2, g.squadNames.length);
+            }
+          } else {
+            combined.push(Object.assign({}, raw, {
+              mode: rMode,
+              squadNames: (rMode === 'CO-OP' && Array.isArray(raw.squadNames) && raw.squadNames.length >= 2)
+                ? raw.squadNames.slice(0, MP_MAX_LOBBY_PLAYERS)
+                : [raw.username],
+              memberIcons: { [String(raw.username || '').toLowerCase()]: raw.icon || '⚡' },
+              memberUids: raw.uid ? [raw.uid] : []
+            }));
+          }
+        }
+
+        let list = combined;
         if (filterDiff && filterDiff !== 'all' && DIFFICULTY_MODES[filterDiff]) {
           list = list.filter(r => r.diff === filterDiff);
+        }
+        if (filterTeamMode === 'SOLO' || filterTeamMode === 'CO-OP') {
+          list = list.filter(r => r.mode === filterTeamMode);
         }
         list.sort((a, b) => {
           if (filterDiff === 'all' && a.diff !== b.diff) {
@@ -11919,8 +12154,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (bestPerPlayer) {
           const seenKey = new Set();
           list = list.filter(r => {
-            const playerKey = String(r.uid || r.usernameLower || r.username || '').toLowerCase();
-            const k = filterDiff === 'all' ? `${playerKey}::${r.diff}` : playerKey;
+            let teamSignature;
+            if (r.mode === 'CO-OP' && Array.isArray(r.squadNames) && r.squadNames.length >= 2) {
+              teamSignature = 'coop:' + r.squadNames.map(n => String(n || '').toLowerCase()).sort().join('+');
+            } else {
+              teamSignature = 'solo:' + String(r.uid || r.usernameLower || r.username || '').toLowerCase();
+            }
+            const k = filterDiff === 'all' ? `${teamSignature}::${r.diff}` : teamSignature;
             if (seenKey.has(k)) return false;
             seenKey.add(k);
             return true;
@@ -11934,28 +12174,54 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         for (const p of lbFilterPills) {
           p.classList.toggle('active', (p.dataset && p.dataset.lbdiff) === lbActiveFilter);
         }
+        for (const mp of lbModeFilterPills) {
+          mp.classList.toggle('active', (mp.dataset && mp.dataset.lbmode) === lbActiveModeFilter);
+        }
         const bestOnly = lbBestOnlyToggle ? !!lbBestOnlyToggle.checked : true;
-        const rows = getFilteredLeaderboardRuns(lbActiveFilter, bestOnly).slice(0, 60);
+        const rows = getFilteredLeaderboardRuns(lbActiveFilter, bestOnly, lbActiveModeFilter).slice(0, 60);
         if (rows.length === 0) {
-          lbTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px 12px;color:#8fa3ba;">No verified escape times recorded for this mode yet.<br><strong style="color:#ffe44d;">Sign in above &amp; escape Teressa to claim #1!</strong></td></tr>`;
+          const modeHint = lbActiveModeFilter === 'CO-OP' ? 'Co-Op Squad' : (lbActiveModeFilter === 'SOLO' ? 'Solo' : 'selected');
+          lbTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px 12px;color:#8fa3ba;">No verified ${modeHint} escape times recorded yet.<br><strong style="color:#ffe44d;">Sign in above &amp; escape Teressa to claim #1!</strong></td></tr>`;
           return;
         }
         const myLower = activeRegisteredUser ? (activeRegisteredUser.usernameLower || activeRegisteredUser.username.toLowerCase()) : '';
+        const myUid = activeRegisteredUser ? (activeRegisteredUser.uid || '') : '';
         lbTableBody.innerHTML = rows.map((r, idx) => {
           const rankNum = idx + 1;
           const medal = rankNum === 1 ? '🥇 #1' : rankNum === 2 ? '🥈 #2' : rankNum === 3 ? '🥉 #3' : `#${rankNum}`;
           const dCfg = DIFFICULTY_MODES[r.diff] || DIFFICULTY_MODES.normal;
+          const isCoop = r.mode === 'CO-OP';
+          const squadArr = (isCoop && Array.isArray(r.squadNames) && r.squadNames.length >= 2)
+            ? r.squadNames.slice(0, MP_MAX_LOBBY_PLAYERS)
+            : [r.username];
           const isMe = !!(
             activeRegisteredUser &&
-            ((activeRegisteredUser.uid && r.uid && r.uid === activeRegisteredUser.uid) ||
+            ((myUid && ((r.uid && r.uid === myUid) || (Array.isArray(r.memberUids) && r.memberUids.includes(myUid)))) ||
+              squadArr.some(n => String(n || '').toLowerCase() === myLower) ||
               String(r.usernameLower || r.username || '').toLowerCase() === myLower)
           );
           const dDate = r.ts ? new Date(r.ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Today';
           const youPill = isMe ? ' <span style="background:#7ae582;color:#06150a;font-size:9px;padding:1px 5px;border-radius:3px;font-weight:bold;">YOU</span>' : '';
+
+          let playerCellHtml = '';
+          let modePillHtml = '';
+          if (isCoop) {
+            const membersFmt = squadArr.map((name) => {
+              const ic = (r.memberIcons && r.memberIcons[String(name).toLowerCase()]) || '';
+              return `${ic ? escapeHtml(ic) + ' ' : ''}@${escapeHtml(name)}`;
+            }).join(' <span style="color:#5ce1e6;">+</span> ');
+            const sqCount = Math.max(2, Math.min(MP_MAX_LOBBY_PLAYERS, Number(r.squadSize) || squadArr.length));
+            playerCellHtml = `<span style="color:#5ce1e6;font-size:10px;font-weight:bold;margin-right:4px;">👥 SQUAD:</span><strong>${membersFmt}</strong>${youPill}`;
+            modePillHtml = `<span style="color:#5ce1e6;font-size:10.5px;font-weight:bold;">· 👥 CO-OP (${sqCount}/4)</span>`;
+          } else {
+            playerCellHtml = `<strong>${escapeHtml(r.icon || '⚡')} @${escapeHtml(r.username)}</strong>${youPill}`;
+            modePillHtml = `<span style="font-size:10.5px;color:#93a8bf;">· 👤 SOLO</span>`;
+          }
+
           return `<tr class="${isMe ? 'is-me' : ''}">
             <td style="font-weight:bold;color:${rankNum <= 3 ? '#ffe44d' : '#9fb3c8'};">${medal}</td>
-            <td><strong>${escapeHtml(r.icon || '⚡')} @${escapeHtml(r.username)}</strong>${youPill}</td>
-            <td><span style="color:${dCfg.color};font-weight:bold;">${escapeHtml(dCfg.badge)}</span> <span style="font-size:10px;color:#93a8bf;">· ${escapeHtml(r.mode || 'SOLO')}</span></td>
+            <td>${playerCellHtml}</td>
+            <td><span style="color:${dCfg.color};font-weight:bold;">${escapeHtml(dCfg.badge)}</span> ${modePillHtml}</td>
             <td class="lb-time-cell">${escapeHtml(formatRunTime(r.timeSec))}</td>
             <td style="color:#93a8bf;font-size:11px;">${escapeHtml(dDate)}</td>
           </tr>`;
@@ -12443,9 +12709,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
       function recordRecentSquadmatesFromRoster() {
         if (!mpState || !mpState.active || !Array.isArray(mpState.roster)) return;
-        const myLower = activeRegisteredUser
-          ? (activeRegisteredUser.usernameLower || activeRegisteredUser.username.toLowerCase())
-          : String(mpState.myName || '').toLowerCase();
+        // Scope recent squadmates strictly to the currently logged-in account UID so accounts on the same computer never leak squadmates!
+        if (!activeRegisteredUser || !activeRegisteredUser.uid) return;
+        const myUid = activeRegisteredUser.uid;
+        const myLower = activeRegisteredUser.usernameLower || activeRegisteredUser.username.toLowerCase();
         let changed = false;
         for (const m of mpState.roster) {
           if (!m || m.id === mpState.myId || !m.name) continue;
@@ -12461,7 +12728,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           }
         }
         if (changed) {
-          try { localStorage.setItem(RECENT_SQUAD_KEY, JSON.stringify(recentSquadmates)); } catch (e) {}
+          try { localStorage.setItem(getScopedRecentSquadKey(myUid), JSON.stringify(recentSquadmates)); } catch (e) {}
           if (friendsOpen) renderFriendsModalUI();
         }
       }
@@ -12668,6 +12935,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             } else {
               stopSocialSubscriptions();
               activeRegisteredUser = null;
+              loadScopedAccountLocalState('');
               saveCachedLeaderboardAndUser();
               syncAccountStripUI();
               renderLeaderboardTable();
@@ -12702,11 +12970,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
               leaderboardRuns = arr.filter(r => r && r.username && DIFFICULTY_MODES[r.diff] && Number.isFinite(r.timeSec) && r.timeSec >= 1.0);
             }
           }
-          const rawRecent = localStorage.getItem(RECENT_SQUAD_KEY);
-          if (rawRecent) {
-            const rArr = JSON.parse(rawRecent);
-            if (Array.isArray(rArr)) recentSquadmates = rArr.filter(x => x && typeof x.name === 'string').slice(0, 10);
-          }
+          loadScopedAccountLocalState(activeRegisteredUser && activeRegisteredUser.uid ? activeRegisteredUser.uid : '');
         } catch (e) {}
 
         setLbAuthMode('signin');
@@ -12811,6 +13075,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           const d = pill.dataset && pill.dataset.lbdiff;
           if (d) {
             lbActiveFilter = d;
+            renderLeaderboardTable();
+            playClick();
+          }
+        });
+      }
+      for (const mpill of lbModeFilterPills) {
+        mpill.addEventListener('click', () => {
+          const m = mpill.dataset && mpill.dataset.lbmode;
+          if (m) {
+            lbActiveModeFilter = m;
             renderLeaderboardTable();
             playClick();
           }
@@ -13576,7 +13850,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         playAmbushSting();
       }
 
-      function finishRun(escaped, customSummary = '', deathKind = 'catch') {
+      function finishRun(escaped, customSummary = '', deathKind = 'catch', coOpMeta = null) {
         gameOverState = true;
         for (const k in keys) keys[k] = false;
         clearTimeout(mpState.endCheckTimer);
@@ -13595,11 +13869,35 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           teressaSubtitle.style.opacity = '0';
           if (survivalMode && !(mpState.active && mpState.isPlayingAsTeressa)) {
             const dId = getDiffCfg().id;
+            const survivorRoster = mpState.active
+              ? ((Array.isArray(mpState.roster) && mpState.roster.length > 0)
+                ? mpState.roster.filter(m => m && m.role !== 'teressa')
+                : getAllMatchSurvivors())
+              : [];
+            const effectiveSquadNames = (coOpMeta && Array.isArray(coOpMeta.squadNames) && coOpMeta.squadNames.length > 0)
+              ? coOpMeta.squadNames
+              : survivorRoster.map(m => String(m.name || 'PLAYER').slice(0, 14));
+            const effectiveSquadSize = Math.max(
+              Number(coOpMeta && coOpMeta.squadSize) || 0,
+              effectiveSquadNames.length,
+              1
+            );
+            const isTrueCoOp = mpState.active && effectiveSquadSize >= 2;
+            const effectiveTimeSec = (isTrueCoOp && coOpMeta && Number(coOpMeta.sharedTimeSec) > 0.5)
+              ? Number(coOpMeta.sharedTimeSec)
+              : elapsedRunSec;
+            const finalCoOpMeta = isTrueCoOp ? {
+              sharedTimeSec: effectiveTimeSec,
+              squadNames: effectiveSquadNames.slice(0, MP_MAX_LOBBY_PLAYERS),
+              squadSize: Math.min(MP_MAX_LOBBY_PLAYERS, effectiveSquadSize),
+              matchKey: (coOpMeta && coOpMeta.matchKey) || `${mpState.roomCode}_${mpState.matchId || 1}`
+            } : null;
+
             unlockAchievement('win_' + dId);
-            if (mpState.active) {
+            if (isTrueCoOp) {
               unlockAchievement('coop_escape');
             }
-            if (elapsedRunSec > 0.5 && elapsedRunSec <= 120) {
+            if (effectiveTimeSec > 0.5 && effectiveTimeSec <= 120) {
               unlockAchievement('speed_demon');
             }
             if ((player.vapesHitThisRun || 0) === 0) {
@@ -13611,7 +13909,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             if ((dId === 'hard' || dId === 'nightmare') && (player.chasesTriggered || 0) === 0) {
               unlockAchievement('hard_ghost');
             }
-            if (dId === 'nightmare' && elapsedRunSec > 0 && elapsedRunSec <= 240) {
+            if (dId === 'nightmare' && effectiveTimeSec > 0 && effectiveTimeSec <= 240) {
               unlockAchievement('nightmare_speed');
             }
             if (dId === 'nightmare' && tungEntity.survivedChase) {
@@ -13619,16 +13917,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             }
             if (!userSettings.bestTimes || typeof userSettings.bestTimes !== 'object') userSettings.bestTimes = {};
             const prevBest = userSettings.bestTimes[dId];
-            if (elapsedRunSec > 0.5 && (!prevBest || elapsedRunSec < prevBest)) {
-              userSettings.bestTimes[dId] = Math.round(elapsedRunSec * 10) / 10;
+            if (effectiveTimeSec > 0.5 && (!prevBest || effectiveTimeSec < prevBest)) {
+              userSettings.bestTimes[dId] = Math.round(effectiveTimeSec * 10) / 10;
               saveUserSettings();
               syncDifficultyUI();
               newBestBadge = ' &nbsp;|&nbsp; <strong style="color:#4dff88;">🏆 NEW BEST TIME!</strong>';
             }
-            if (elapsedRunSec > 0.5) {
-              const lbRes = recordLeaderboardRun(dId, elapsedRunSec, mpState.active ? 'CO-OP' : 'SOLO', player.tapes);
+            if (effectiveTimeSec > 0.5) {
+              const lbRes = recordLeaderboardRun(dId, effectiveTimeSec, isTrueCoOp ? 'CO-OP' : 'SOLO', player.tapes, finalCoOpMeta);
               if (lbRes) {
-                newBestBadge += ` &nbsp;|&nbsp; <strong style="color:#5ce1e6;">🏅 LEADERBOARD #${lbRes.rank} (${activeRegisteredUser.username})</strong>`;
+                const modeTag = isTrueCoOp ? 'CO-OP' : 'SOLO';
+                newBestBadge += ` &nbsp;|&nbsp; <strong style="color:#5ce1e6;">🏅 ${modeTag} #${lbRes.rank} (${activeRegisteredUser.username})</strong>`;
               } else {
                 newBestBadge += ' &nbsp;|&nbsp; <em style="color:#ffe44d;">Register in 🏅 Leaderboard to post this time!</em>';
               }
@@ -13900,6 +14199,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
       function hostStartOrRematch() {
         if (!mpState.active || !mpState.isHost) return;
+        if (mpState.gameMode === 'versus' && mpState.peers.size < 1) {
+          playClick();
+          const msg = '⚠️ Need at least 2 players (2/4) in the lobby to play as Teressa! Invite a friend first or switch Mode to Co-op.';
+          setMpStatus(msg, true);
+          showToast('⚠️ NEED AT LEAST 2 PLAYERS TO PLAY AS TERESSA!', 3400, true);
+          renderLobbyUI();
+          return;
+        }
         // Reset ALL downed/escaped flags BEFORE building and broadcasting the new match roster!
         resetAllMpMatchPlayerStates();
         mpState.matchId = (mpState.matchId || 0) + 1;
@@ -14283,6 +14590,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
       const BUFF_SHORT_ICONS = {
         almondSprint: '🥛♾️',
+        peppis: '🌶️🔥',
         ghost: '👻',
         dragon: '🐉',
         radar: '📡',
@@ -14296,7 +14604,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (player.boostTimer > 0) {
           vapeBoostRow.style.display = 'flex';
           vapeBoostLabel.textContent = `TURBO ${player.boostTimer.toFixed(1)}s`;
+          vapeBoostLabel.style.color = '#ffe44d';
+          vapeBoostFill.style.background = '';
           vapeBoostFill.style.width = Math.min(100, (player.boostTimer / 8.0) * 100).toFixed(1) + '%';
+        } else if (player.buffs.peppis > 0) {
+          vapeBoostRow.style.display = 'flex';
+          vapeBoostLabel.textContent = `🌶️ SPICY ${player.buffs.peppis.toFixed(1)}s`;
+          vapeBoostLabel.style.color = '#ff5e3a';
+          vapeBoostFill.style.background = 'linear-gradient(90deg, #b80c09, #ff4d2e, #ffb703)';
+          vapeBoostFill.style.width = Math.min(100, (player.buffs.peppis / 9.0) * 100).toFixed(1) + '%';
         } else {
           vapeBoostRow.style.display = 'none';
         }
@@ -14511,6 +14827,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
         // 3. Host Playing AS Teressa Larzelere Mode (Versus!)
         if (mpState.active && mpState.isPlayingAsTeressa) {
+          syncTeressaHudVisibility();
           const forwardX = -Math.sin(player.yaw);
           const forwardZ = -Math.cos(player.yaw);
           const rightX = Math.cos(player.yaw);
@@ -14739,14 +15056,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const wantsSprint = canControl && actDown('sprint') && !player.crouching && moving && !player.exhausted;
         player.sprinting = wantsSprint || isBoosting;
 
-        // Stamina: Infinite Sprint in Chase, on Almond Water Vape, or on Rare Blueberry Lemonegg Vape!
+        // Stamina: Infinite Sprint in Chase, on Peppis & Hot Sauce Geek Bar, on Almond Water Vape, or on Rare Blueberry Lemonegg Vape!
         const hasAlmondInfSprint = player.buffs.almondSprint > 0;
+        const hasPeppisSprint = player.buffs.peppis > 0;
         if (isBoosting) {
           player.stamina = 100;
           player.exhausted = false;
           staminaLabel.textContent = 'LEMONEGG SPRINT ⚡';
           staminaLabel.style.color = '#ffe44d';
           staminaFill.style.background = 'linear-gradient(90deg, #3a6bff, #5ce1e6, #ffe44d)';
+        } else if (hasPeppisSprint) {
+          player.stamina = 100;
+          player.exhausted = false;
+          staminaLabel.textContent = 'HOT SAUCE SPRINT 🌶️';
+          staminaLabel.style.color = '#ff5e3a';
+          staminaFill.style.background = 'linear-gradient(90deg, #b80c09, #ff4d2e, #ffb703)';
         } else if (hasAlmondInfSprint) {
           player.stamina = 100;
           player.exhausted = false;
@@ -14785,9 +15109,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         else if (wantsSprint) speed = hasAlmondInfSprint ? 7.45 : (beingChased ? 6.65 : 6.40);
         else if (player.exhausted) speed = 2.75;
         if (player.buffs.dragon > 0 && !isBoosting && !player.crouching) speed = Math.max(speed, wantsSprint ? 8.6 : 5.4);
+        if (hasPeppisSprint && !isBoosting && !player.crouching) speed = Math.max(speed, wantsSprint ? 10.2 : 7.4);
 
-        // FOV speed-warp rush on Blueberry Lemonegg Vape boost or chase sprint!
-        const targetFov = userSettings.baseFov + (isBoosting ? 18 : ((beingChased && wantsSprint) ? 8 : (wantsSprint ? 6 : 0)));
+        // FOV speed-warp rush on Blueberry Lemonegg Vape, Peppis & Hot Sauce sprint, or chase sprint!
+        const targetFov = userSettings.baseFov + (isBoosting ? 18 : ((hasPeppisSprint && wantsSprint) ? 14 : ((beingChased && wantsSprint) ? 8 : (wantsSprint ? 6 : 0))));
         if (Math.abs(camera.fov - targetFov) > 0.05) {
           camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 7);
           camera.updateProjectionMatrix();
