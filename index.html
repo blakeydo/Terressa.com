@@ -1526,6 +1526,44 @@
       font-size: 13px;
       letter-spacing: 0.8px;
     }
+    .lb-squad-bar {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, rgba(16, 44, 62, 0.94), rgba(20, 34, 52, 0.94));
+      border: 1px solid rgba(92, 225, 230, 0.55);
+      box-shadow: 0 0 10px rgba(92, 225, 230, 0.16);
+      vertical-align: middle;
+    }
+    .lb-squad-tag {
+      font-size: 9.5px;
+      font-weight: bold;
+      letter-spacing: 0.9px;
+      color: #5ce1e6;
+      padding-right: 5px;
+      border-right: 1px solid rgba(92, 225, 230, 0.32);
+    }
+    .lb-squad-chip {
+      font-size: 11.5px;
+      font-weight: bold;
+      color: #eef6ff;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .lb-squad-chip.is-you {
+      background: rgba(122, 229, 130, 0.22);
+      border: 1px solid rgba(122, 229, 130, 0.6);
+      color: #fff6a8;
+    }
+    .lb-squad-sep {
+      color: #5ce1e6;
+      font-weight: bold;
+      font-size: 11px;
+    }
 
     /* Friends List Modal, Presence Dots, Whispers & Live Game Invite Popup */
     .btn.friends-btn {
@@ -12087,55 +12125,114 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
       const DIFF_RANK_WEIGHT = { nightmare: 0, hard: 1, normal: 2, easy: 3 };
       function getFilteredLeaderboardRuns(filterDiff = lbActiveFilter, bestPerPlayer = true, filterTeamMode = lbActiveModeFilter) {
-        // Group duplicate submissions from squadmates who escaped the exact same Co-Op match (`matchKey`) into ONE combined Co-Op Squad entry!
-        const coOpGroups = new Map();
+        // 1. Group Co-Op submissions from teammates who played the same match into ONE unified Co-Op Squad run:
+        //    - Uses exact `matchKey` (`ROOM_MATCHID`) when present, AND
+        //    - Clusters legacy/unkeyed Co-Op runs finished together (same diff, within 15s finish timestamp & 8s run duration, distinct players, up to 4 players)!
+        const coOpByKey = new Map();
+        const unkeyedCoOp = [];
         const combined = [];
+
+        const mergeIntoGroup = (g, raw) => {
+          if (raw.timeSec < g.timeSec) g.timeSec = raw.timeSec;
+          if (raw.ts && (!g.ts || raw.ts > g.ts)) g.ts = raw.ts;
+          if (raw.uid && !g.memberUids.includes(raw.uid)) g.memberUids.push(raw.uid);
+          if (raw.username) {
+            g.memberIcons[raw.username.toLowerCase()] = raw.icon || '⚡';
+            if (!g.squadNames.some(n => n.toLowerCase() === raw.username.toLowerCase()) && g.squadNames.length < MP_MAX_LOBBY_PLAYERS) {
+              g.squadNames.push(raw.username);
+            }
+          }
+          if (Array.isArray(raw.squadNames)) {
+            for (const sn of raw.squadNames) {
+              if (sn && !g.squadNames.some(n => n.toLowerCase() === sn.toLowerCase()) && g.squadNames.length < MP_MAX_LOBBY_PLAYERS) {
+                g.squadNames.push(sn);
+              }
+            }
+          }
+          g.squadSize = Math.max(g.squadSize || 2, g.squadNames.length);
+        };
+
         for (const raw of leaderboardRuns) {
           if (!raw) continue;
           const rMode = (raw.mode === 'CO-OP' || (Number(raw.squadSize) >= 2)) ? 'CO-OP' : 'SOLO';
-          if (rMode === 'CO-OP' && raw.matchKey) {
-            const gKey = `${raw.diff}::${raw.matchKey}`;
-            let g = coOpGroups.get(gKey);
-            if (!g) {
-              const initSquad = Array.isArray(raw.squadNames) && raw.squadNames.length > 0
-                ? raw.squadNames.slice(0, MP_MAX_LOBBY_PLAYERS)
-                : [raw.username];
-              g = Object.assign({}, raw, {
-                mode: 'CO-OP',
-                squadNames: initSquad.slice(),
-                memberIcons: { [String(raw.username || '').toLowerCase()]: raw.icon || '⚡' },
-                memberUids: raw.uid ? [raw.uid] : []
-              });
-              coOpGroups.set(gKey, g);
-              combined.push(g);
+          if (rMode === 'CO-OP') {
+            if (raw.matchKey) {
+              const gKey = `${raw.diff}::${raw.matchKey}`;
+              let g = coOpByKey.get(gKey);
+              if (!g) {
+                const initSquad = Array.isArray(raw.squadNames) && raw.squadNames.length > 0
+                  ? raw.squadNames.slice(0, MP_MAX_LOBBY_PLAYERS)
+                  : [raw.username];
+                g = Object.assign({}, raw, {
+                  mode: 'CO-OP',
+                  squadNames: initSquad.slice(),
+                  memberIcons: { [String(raw.username || '').toLowerCase()]: raw.icon || '⚡' },
+                  memberUids: raw.uid ? [raw.uid] : []
+                });
+                coOpByKey.set(gKey, g);
+                combined.push(g);
+              } else {
+                mergeIntoGroup(g, raw);
+              }
             } else {
-              if (raw.timeSec < g.timeSec) g.timeSec = raw.timeSec;
-              if (raw.uid && !g.memberUids.includes(raw.uid)) g.memberUids.push(raw.uid);
-              if (raw.username) {
-                g.memberIcons[raw.username.toLowerCase()] = raw.icon || '⚡';
-                if (!g.squadNames.some(n => n.toLowerCase() === raw.username.toLowerCase()) && g.squadNames.length < MP_MAX_LOBBY_PLAYERS) {
-                  g.squadNames.push(raw.username);
-                }
-              }
-              if (Array.isArray(raw.squadNames)) {
-                for (const sn of raw.squadNames) {
-                  if (sn && !g.squadNames.some(n => n.toLowerCase() === sn.toLowerCase()) && g.squadNames.length < MP_MAX_LOBBY_PLAYERS) {
-                    g.squadNames.push(sn);
-                  }
-                }
-              }
-              g.squadSize = Math.max(g.squadSize || 2, g.squadNames.length);
+              unkeyedCoOp.push(raw);
             }
           } else {
             combined.push(Object.assign({}, raw, {
-              mode: rMode,
-              squadNames: (rMode === 'CO-OP' && Array.isArray(raw.squadNames) && raw.squadNames.length >= 2)
-                ? raw.squadNames.slice(0, MP_MAX_LOBBY_PLAYERS)
-                : [raw.username],
+              mode: 'SOLO',
+              squadNames: [raw.username],
+              squadSize: 1,
               memberIcons: { [String(raw.username || '').toLowerCase()]: raw.icon || '⚡' },
               memberUids: raw.uid ? [raw.uid] : []
             }));
           }
+        }
+
+        // Cluster unkeyed Co-Op runs finished at the same time by squadmates
+        unkeyedCoOp.sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0));
+        const unkeyedClusters = [];
+        for (const raw of unkeyedCoOp) {
+          const rTs = Number(raw.ts) || 0;
+          const rLow = String(raw.usernameLower || raw.username || '').toLowerCase();
+          let matchedCluster = null;
+          for (const c of unkeyedClusters) {
+            if (
+              c.diff === raw.diff &&
+              c.squadNames.length < MP_MAX_LOBBY_PLAYERS &&
+              !c.squadNames.some(n => n.toLowerCase() === rLow) &&
+              Math.abs(rTs - c.anchorTs) <= 15000 &&
+              Math.abs(raw.timeSec - c.anchorTimeSec) <= 8.0
+            ) {
+              matchedCluster = c;
+              break;
+            }
+          }
+          if (matchedCluster) {
+            mergeIntoGroup(matchedCluster, raw);
+          } else {
+            const initSquad = Array.isArray(raw.squadNames) && raw.squadNames.length > 0
+              ? raw.squadNames.slice(0, MP_MAX_LOBBY_PLAYERS)
+              : [raw.username];
+            unkeyedClusters.push(Object.assign({}, raw, {
+              anchorTs: rTs,
+              anchorTimeSec: raw.timeSec,
+              mode: 'CO-OP',
+              squadNames: initSquad.slice(),
+              memberIcons: { [String(raw.username || '').toLowerCase()]: raw.icon || '⚡' },
+              memberUids: raw.uid ? [raw.uid] : []
+            }));
+          }
+        }
+        for (const c of unkeyedClusters) {
+          // If an old solo lobby was mistakenly tagged CO-OP with only 1 player, treat it as SOLO
+          if (c.squadNames.length < 2 && (Number(c.squadSize) || 1) < 2) {
+            c.mode = 'SOLO';
+            c.squadSize = 1;
+          } else {
+            c.mode = 'CO-OP';
+            c.squadSize = Math.max(2, Math.min(MP_MAX_LOBBY_PLAYERS, c.squadNames.length, Number(c.squadSize) || 2));
+          }
+          combined.push(c);
         }
 
         let list = combined;
@@ -12151,21 +12248,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           }
           return a.timeSec - b.timeSec;
         });
-        if (bestPerPlayer) {
-          const seenKey = new Set();
-          list = list.filter(r => {
-            let teamSignature;
-            if (r.mode === 'CO-OP' && Array.isArray(r.squadNames) && r.squadNames.length >= 2) {
-              teamSignature = 'coop:' + r.squadNames.map(n => String(n || '').toLowerCase()).sort().join('+');
-            } else {
-              teamSignature = 'solo:' + String(r.uid || r.usernameLower || r.username || '').toLowerCase();
-            }
-            const k = filterDiff === 'all' ? `${teamSignature}::${r.diff}` : teamSignature;
-            if (seenKey.has(k)) return false;
-            seenKey.add(k);
-            return true;
-          });
-        }
+
+        // Always keep strictly 1 run per unique Co-Op Squad (per difficulty), and 1 run per Solo player when bestPerPlayer is on!
+        const seenKey = new Set();
+        list = list.filter(r => {
+          const isCoopSquad = r.mode === 'CO-OP' && Array.isArray(r.squadNames) && r.squadNames.length >= 2;
+          if (!isCoopSquad && !bestPerPlayer) return true;
+          const teamSignature = isCoopSquad
+            ? ('coop:' + r.squadNames.map(n => String(n || '').toLowerCase()).sort().join('+'))
+            : ('solo:' + String(r.uid || r.usernameLower || r.username || '').toLowerCase());
+          const k = filterDiff === 'all' ? `${teamSignature}::${r.diff}` : teamSignature;
+          if (seenKey.has(k)) return false;
+          seenKey.add(k);
+          return true;
+        });
         return list;
       }
 
@@ -12201,18 +12297,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
               String(r.usernameLower || r.username || '').toLowerCase() === myLower)
           );
           const dDate = r.ts ? new Date(r.ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Today';
-          const youPill = isMe ? ' <span style="background:#7ae582;color:#06150a;font-size:9px;padding:1px 5px;border-radius:3px;font-weight:bold;">YOU</span>' : '';
+          const youPill = isMe ? ' <span style="background:#7ae582;color:#06150a;font-size:9px;padding:1px 5px;border-radius:3px;font-weight:bold;vertical-align:middle;margin-left:4px;">YOU</span>' : '';
 
           let playerCellHtml = '';
           let modePillHtml = '';
           if (isCoop) {
-            const membersFmt = squadArr.map((name) => {
-              const ic = (r.memberIcons && r.memberIcons[String(name).toLowerCase()]) || '';
-              return `${ic ? escapeHtml(ic) + ' ' : ''}@${escapeHtml(name)}`;
-            }).join(' <span style="color:#5ce1e6;">+</span> ');
             const sqCount = Math.max(2, Math.min(MP_MAX_LOBBY_PLAYERS, Number(r.squadSize) || squadArr.length));
-            playerCellHtml = `<span style="color:#5ce1e6;font-size:10px;font-weight:bold;margin-right:4px;">👥 SQUAD:</span><strong>${membersFmt}</strong>${youPill}`;
-            modePillHtml = `<span style="color:#5ce1e6;font-size:10.5px;font-weight:bold;">· 👥 CO-OP (${sqCount}/4)</span>`;
+            const chipsHtml = squadArr.map((name) => {
+              const low = String(name).toLowerCase();
+              const ic = (r.memberIcons && r.memberIcons[low]) || '⚡';
+              const chipIsMe = myLower && low === myLower;
+              return `<span class="lb-squad-chip${chipIsMe ? ' is-you' : ''}">${escapeHtml(ic)} @${escapeHtml(name)}</span>`;
+            }).join('<span class="lb-squad-sep">+</span>');
+            playerCellHtml = `<div class="lb-squad-bar"><span class="lb-squad-tag">👥 ${sqCount}/4</span>${chipsHtml}</div>${youPill}`;
+            modePillHtml = `<span style="color:#5ce1e6;font-size:10.5px;font-weight:bold;">· 👥 CO-OP</span>`;
           } else {
             playerCellHtml = `<strong>${escapeHtml(r.icon || '⚡')} @${escapeHtml(r.username)}</strong>${youPill}`;
             modePillHtml = `<span style="font-size:10.5px;color:#93a8bf;">· 👤 SOLO</span>`;
