@@ -13254,6 +13254,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       let pointerLockFallback = false;
       let lastFallbackX = null;
       let lastFallbackY = null;
+      let pointerLockedAt = 0;
+      let prevMouseDeltaMag = 0;
 
       function isGameplayFocused() {
         if (document.pointerLockElement === canvas) return true;
@@ -13273,6 +13275,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
 
       function lockPointer() {
+        if (document.pointerLockElement === canvas) {
+          pointerLockFallback = false;
+          return;
+        }
         try { window.focus(); } catch (e) {}
         lastFallbackX = null;
         lastFallbackY = null;
@@ -13281,9 +13287,25 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             pointerLockFallback = true;
             return;
           }
-          const p = canvas.requestPointerLock();
+          // Request raw hardware mouse input (unadjustedMovement) to eliminate OS pointer-acceleration
+          // and hidden-cursor re-centering jumps/skips on external USB & gaming mice; fall back cleanly if unsupported.
+          let p;
+          try {
+            p = canvas.requestPointerLock({ unadjustedMovement: true });
+          } catch (optErr) {
+            p = canvas.requestPointerLock();
+          }
           if (p && typeof p.catch === 'function') {
-            p.catch(() => { pointerLockFallback = true; });
+            p.catch((err) => {
+              if (err && err.name === 'NotSupportedError') {
+                try {
+                  const p2 = canvas.requestPointerLock();
+                  if (p2 && typeof p2.catch === 'function') p2.catch(() => { pointerLockFallback = true; });
+                  return;
+                } catch (e2) {}
+              }
+              pointerLockFallback = true;
+            });
           }
         } catch (err) {
           pointerLockFallback = true;
@@ -13292,7 +13314,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if (gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && modal.classList.contains('hidden') && mpModal.classList.contains('hidden') && !inventoryOpen && !mpState.chatOpen && !settingsOpen && !achOpen && !lbOpen && !friendsOpen && document.pointerLockElement !== canvas) {
             pointerLockFallback = true;
           }
-        }, 180);
+        }, 250);
       }
 
       document.addEventListener('pointerlockerror', () => {
@@ -13873,6 +13895,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       });
 
       canvas.addEventListener('click', () => {
+        if (document.pointerLockElement === canvas) return;
         if (gameStarted && !gameOverState && !jumpScare.active && !smokeDeath.active && !inventoryOpen && !mpState.chatOpen && !settingsOpen && !achOpen && !lbOpen && !friendsOpen && modal.classList.contains('hidden') && mpModal.classList.contains('hidden')) {
           lockPointer();
         }
@@ -13905,6 +13928,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const locked = document.pointerLockElement === canvas;
         if (locked) {
           pointerLockFallback = false;
+          pointerLockedAt = performance.now();
+          prevMouseDeltaMag = 0;
           modal.classList.add('hidden');
           if (inventoryOpen) closeInventory(false);
           if (mpState.chatOpen) closeMpChat(false);
@@ -13920,6 +13945,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (document.pointerLockElement === canvas) {
           moveX = e.movementX || 0;
           moveY = e.movementY || 0;
+          const mag = Math.hypot(moveX, moveY);
+          // Drop synthetic OS cursor-warp jumps right when pointer lock engages
+          // and Chromium single-frame hidden-cursor re-center spikes on USB/high-polling mice.
+          if (performance.now() - pointerLockedAt < 45 && mag > 65) {
+            return;
+          }
+          if ((Math.abs(moveX) > 240 || Math.abs(moveY) > 240) && prevMouseDeltaMag < 65) {
+            return;
+          }
+          if (Math.abs(moveX) > 420 || Math.abs(moveY) > 420) {
+            return;
+          }
+          prevMouseDeltaMag = prevMouseDeltaMag * 0.65 + mag * 0.35;
         } else if (isGameplayFocused()) {
           if (typeof e.movementX === 'number' && (e.movementX !== 0 || e.movementY !== 0)) {
             moveX = e.movementX;
@@ -13930,6 +13968,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           }
           lastFallbackX = e.clientX;
           lastFallbackY = e.clientY;
+          moveX = Math.max(-85, Math.min(85, moveX));
+          moveY = Math.max(-85, Math.min(85, moveY));
         } else {
           return;
         }
